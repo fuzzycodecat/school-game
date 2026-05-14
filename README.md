@@ -1,5 +1,7 @@
 # 🏫 My School Day Adventure!
 
+[![Play Now](https://img.shields.io/badge/Play%20Now-brightgreen?style=for-the-badge&logo=github)](https://fuzzycodecat.github.io/school-game/)
+
 An interactive educational game for kids that simulates a full school day from Kindergarten through 12th Grade! 🎒
 
 ## 🎮 About The Game
@@ -32,6 +34,12 @@ An interactive educational game for kids that simulates a full school day from K
 6. Interact with teachers, the principal, and family members
 7. After each day, advance through the grades until graduation!
 
+## 🎮 Play the Game
+
+👉 **[Click here to play!](https://fuzzycodecat.github.io/school-game/)** 👈
+
+No installation needed - just open the link in any modern browser and start playing!
+
 ## 🛠️ Tech Stack
 
 - **HTML5** - Structure and layout
@@ -39,13 +47,13 @@ An interactive educational game for kids that simulates a full school day from K
 - **Vanilla JavaScript** - Game logic, state management, audio
 - **Web Audio API** - Background music and sound effects
 
-## 🚀 How to Run
+## 🚀 How to Run Locally
 
 Simply open `index.html` in any modern web browser - no server or installation required!
 
 ```bash
 # Clone the repo
-git clone https://github.com/YOUR_USERNAME/school-game.git
+git clone https://github.com/fuzzycodecat/school-game.git
 
 # Open the game
 cd school-game
@@ -65,5 +73,7 @@ start index.html
 Little learners ages 4-12 who want to have fun while practicing math and experiencing a school day adventure! ❤️
 
 ---
+
+**🌐 Live Demo:** [fuzzycodecat.github.io/school-game](https://fuzzycodecat.github.io/school-game/)
 
 *Made with ❤️ for little learners*
