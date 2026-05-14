@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏫 My School Day Adventure!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .game-container{
+    width: 800px;
+    height: 600px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bubbles { position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.1); animation: floatBubble 15s infinite ease-in-out; }
+  .bubble:nth-child(1) { width: 80px; height: 80px; left: 10%; top: 20%; animation-delay: 0s; }
+  .bubble:nth-child(2) { width: 120px; height: 120px; left: 30%; top: 60%; animation-delay: 2s; }
+  .bubble:nth-child(3) { width: 60px; height: 60px; left: 55%; top: 30%; animation-delay: 4s; }
+  .bubble:nth-child(4) { width: 100px; height: 100px; left: 75%; top: 70%; animation-delay: 6s; }
+  .bubble:nth-child(5) { width: 40px; height: 40px; left: 85%; top: 15%; animation-delay: 8s; }
+  .bubble:nth-child(6) { width: 90px; height: 90px; left: 45%; top: 80%; animation-delay: 3s; }
+
+  @keyframes floatBubble { 0%,100% { transform: translateY(0px) scale(1); opacity: 0.3; } 50% { transform: translateY(-30px) scale(1.1); opacity: 0.6; } }
+
+  .screen {
+    position: absolute; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px; z-index: 1;
+    opacity: 0; transform: scale(0.95); pointer-events: none;
+    transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+  .screen.active { opacity: 1; transform: scale(1); pointer-events: all; }
+  .screen.exit-left { opacity: 0; transform: translateX(-100%) scale(0.9); }
+  .screen.exit-right { opacity: 0; transform: translateX(100%) scale(0.9); }
+  .screen.exit-up { opacity: 0; transform: translateY(-100%) scale(0.9); }
+  .screen.exit-down { opacity: 0; transform: translateY(100%) scale(0.9); }
+
+  .music-toggle { position: absolute; top: 15px; right: 15px; z-index: 20; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 22px; transition: all 0.3s ease; color: white; }
+  .music-toggle:hover { background: rgba(255,255,255,0.4); transform: scale(1.1); }
+  .grade-badge { position: absolute; top: 15px; left: 85px; z-index: 5; background: rgba(255,215,0,0.25); backdrop-filter: blur(5px); padding: 4px 14px; border-radius: 15px; font-family: 'Fredoka One', cursive; font-size: 14px; color: #ffd700; border: 2px solid rgba(255,215,0,0.3); }
+
+  #screen-start { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .game-title { font-family: 'Fredoka One', cursive; font-size: 52px; color: #fff; text-shadow: 4px 4px 0px rgba(0,0,0,0.2), 0 0 30px rgba(255,255,255,0.3); margin-bottom: 10px; animation: titleBounce 2s ease-in-out infinite; }
+  @keyframes titleBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .game-subtitle { font-size: 20px; color: rgba(255,255,255,0.85); margin-bottom: 40px; font-weight: 600; }
+  .btn { padding: 18px 50px; font-size: 24px; font-family: 'Fredoka One', cursive; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+  .btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 12px 35px rgba(0,0,0,0.4); }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-start { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; font-size: 30px; padding: 20px 60px; animation: pulseBtn 2s ease-in-out infinite; }
+  @keyframes pulseBtn { 0%,100% { box-shadow: 0 8px 25px rgba(245,87,108,0.4); } 50% { box-shadow: 0 8px 45px rgba(245,87,108,0.8); } }
+  .school-emoji { font-size: 80px; margin-bottom: 15px; animation: spinEmoji 3s ease-in-out infinite; }
+  @keyframes spinEmoji { 0%,100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(5deg) scale(1.1); } 75% { transform: rotate(-5deg) scale(1.1); } }
+
+  #screen-gender { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+  .gender-title { font-family: 'Fredoka One', cursive; font-size: 36px; color: #fff; text-shadow: 3px 3px 0px rgba(0,0,0,0.15); margin-bottom: 10px; }
+  .gender-subtitle { font-size: 18px; color: rgba(255,255,255,0.9); margin-bottom: 35px; }
+  .gender-options { display: flex; gap: 40px; }
+  .gender-card { width: 180px; height: 220px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; border: 3px solid transparent; }
+  .gender-card:hover { transform: translateY(-10px) scale(1.05); background: rgba(255,255,255,0.35); border-color: rgba(255,255,255,0.6); }
+  .gender-card:active { transform: translateY(-2px) scale(0.98); }
+  .gender-card .emoji { font-size: 70px; margin-bottom: 10px; }
+  .gender-card .label { font-family: 'Fredoka One', cursive; font-size: 22px; color: #fff; }
+
+  /* Classroom */
+  #screen-classroom { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 0; }
+  .classroom-header { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; text-align: center; }
+  .classroom-header h2 { font-family: 'Fredoka One', cursive; font-size: 20px; color: #5a3e2b; }
+  .classroom-header p { font-size: 12px; color: #8b6b4a; font-weight: 700; }
+  .classroom-floor { position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #e8d5b7 0%, #d4b896 100%); overflow: hidden; }
+  .floor-grid { position: absolute; width: 100%; height: 100%; background-image: repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(139,107,74,0.1) 49px, rgba(139,107,74,0.1) 50px), repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(139,107,74,0.1) 49px, rgba(139,107,74,0.1) 50px); }
+  .classroom-door { position: absolute; z-index: 5; width: 70px; height: 100px; bottom: 0; left: 10px; cursor: pointer; transition: all 0.3s ease; text-align: center; }
+  .classroom-door .door-body { width: 60px; height: 85px; background: linear-gradient(135deg, #8b4513, #a0522d); border: 3px solid #5a3e2b; border-radius: 5px 5px 0 0; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto; box-shadow: -3px 0 10px rgba(0,0,0,0.2); }
+  .classroom-door .door-knob { position: absolute; top: 45px; right: 8px; width: 8px; height: 8px; background: #ffd700; border-radius: 50%; border: 2px solid #b8860b; }
+  .classroom-door .door-label { font-family: 'Fredoka One', cursive; font-size: 9px; color: #5a3e2b; margin-top: 2px; }
+  .classroom-door:hover .door-body { transform: scale(1.08); }
+  .classroom-door .door-glow { position: absolute; top: 0; left: 5px; width: 60px; height: 85px; border-radius: 5px 5px 0 0; pointer-events: none; animation: doorGlow 2s ease-in-out infinite; opacity: 0; }
+  @keyframes doorGlow { 0%,100% { box-shadow: 0 0 5px rgba(255,215,0,0.2); } 50% { box-shadow: 0 0 20px rgba(255,215,0,0.5); } }
+
+  /* Cute Character */
+  .cute-char { position: absolute; z-index: 10; width: 60px; height: 80px; transition: left 0.12s ease, top 0.12s ease; pointer-events: none; }
+  .cute-char .char-body { position: relative; width: 100%; height: 100%; }
+  .cute-char .head { width: 50px; height: 50px; background: #ffe0bd; border-radius: 50%; position: absolute; top: 0; left: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .cute-char .hair { position: absolute; top: -3px; left: 2px; width: 46px; height: 28px; background: #5a3e2b; border-radius: 50% 50% 0 0; clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); }
+  .cute-char.female .hair { background: #8b4513; }
+  .cute-char.male .hair { background: #2d1b0e; }
+  .cute-char .hair-bow { display: none; }
+  .cute-char.female .hair-bow { display: block; position: absolute; top: 2px; right: 0px; font-size: 14px; }
+  .cute-char .eye-left, .cute-char .eye-right { position: absolute; top: 16px; width: 10px; height: 12px; background: #333; border-radius: 50%; animation: blink 3s ease-in-out infinite; }
+  .cute-char .eye-left { left: 11px; }
+  .cute-char .eye-right { right: 11px; }
+  .cute-char .eye-left::after, .cute-char .eye-right::after { content: ''; position: absolute; top: 1px; right: 1px; width: 4px; height: 4px; background: white; border-radius: 50%; }
+  @keyframes blink { 0%,95%,100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+  .cute-char .blush-left, .cute-char .blush-right { position: absolute; top: 24px; width: 10px; height: 6px; background: rgba(255,150,150,0.5); border-radius: 50%; }
+  .cute-char .blush-left { left: 4px; }
+  .cute-char .blush-right { right: 4px; }
+  .cute-char .mouth { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: 10px; height: 5px; border-bottom: 2px solid #e88; border-radius: 0 0 10px 10px; }
+  .cute-char .body { position: absolute; top: 42px; left: 12px; width: 36px; height: 30px; background: #f5576c; border-radius: 8px 8px 5px 5px; }
+  .cute-char.male .body { background: #4a90d9; }
+  .cute-char .arm-left, .cute-char .arm-right { position: absolute; top: 44px; width: 8px; height: 20px; background: #ffe0bd; border-radius: 5px; animation: swing 1s ease-in-out infinite; }
+  .cute-char .arm-left { left: 4px; transform-origin: top center; }
+  .cute-char .arm-right { right: 4px; transform-origin: top center; animation-delay: 0.5s; }
+  @keyframes swing { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+  .cute-char .leg-left, .cute-char .leg-right { position: absolute; top: 68px; width: 10px; height: 12px; background: #333; border-radius: 0 0 5px 5px; }
+  .cute-char .leg-left { left: 16px; }
+  .cute-char .leg-right { right: 16px; }
+  .cute-char .sparkle { position: absolute; font-size: 12px; animation: sparkleFloat 2s ease-in-out infinite; pointer-events: none; }
+  .cute-char .sparkle:nth-child(1) { top: -5px; left: -5px; animation-delay: 0s; }
+  .cute-char .sparkle:nth-child(2) { top: -8px; right: -5px; animation-delay: 0.7s; }
+  .cute-char .sparkle:nth-child(3) { bottom: 15px; left: -8px; animation-delay: 1.4s; }
+  @keyframes sparkleFloat { 0%,100% { opacity: 0; transform: translateY(0) scale(0.5); } 50% { opacity: 1; transform: translateY(-6px) scale(1.2); } }
+
+  /* Desk */
+  .classroom-desk { position: absolute; z-index: 5; width: 90px; height: 70px; background: rgba(139,107,74,0.4); border: 3px solid rgba(139,107,74,0.6); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); animation: deskGlow 2s ease-in-out infinite; }
+  .classroom-desk .desk-emoji { font-size: 35px; }
+  .classroom-desk .desk-label { font-family: 'Fredoka One', cursive; font-size: 11px; color: #5a3e2b; margin-top: 2px; }
+  @keyframes deskGlow { 0%,100% { box-shadow: 0 4px 15px rgba(139,107,74,0.1); } 50% { box-shadow: 0 4px 25px rgba(245,87,108,0.3); } }
+  .desk-reached-indicator { position: absolute; z-index: 6; background: rgba(67,233,123,0.3); border: 2px dashed #43e97b; border-radius: 10px; width: 90px; height: 70px; pointer-events: none; animation: reachPulse 1s ease-in-out infinite; }
+  @keyframes reachPulse { 0%,100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.05); } }
+
+  .classroom-teacher { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: center; animation: teacherBob 3s ease-in-out infinite; }
+  @keyframes teacherBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .classroom-teacher .t-emoji { font-size: 45px; }
+  .classroom-teacher .t-bubble { background: white; border-radius: 12px; padding: 5px 12px; font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 700; color: #5a3e2b; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: relative; max-width: 180px; text-align: center; }
+  .classroom-teacher .t-bubble::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: white; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+  .control-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 5; background: rgba(0,0,0,0.3); backdrop-filter: blur(5px); padding: 6px 18px; border-radius: 15px; color: white; font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+  .prompt-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 20; }
+  .prompt-overlay.show { display: flex; }
+  .prompt-box { background: white; border-radius: 24px; padding: 30px 40px; text-align: center; box-shadow: 0 15px 50px rgba(0,0,0,0.3); animation: promptPop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); max-width: 320px; }
+  @keyframes promptPop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .prompt-box .prompt-emoji { font-size: 50px; display: block; margin-bottom: 8px; }
+  .prompt-box .prompt-text { font-family: 'Fredoka One', cursive; font-size: 22px; color: #333; margin-bottom: 18px; }
+  .prompt-box .prompt-buttons { display: flex; gap: 20px; justify-content: center; }
+  .prompt-box .prompt-btn { padding: 12px 30px; font-size: 20px; font-family: 'Fredoka One', cursive; border: none; border-radius: 15px; cursor: pointer; transition: all 0.3s ease; min-width: 90px; }
+  .prompt-box .prompt-btn:hover { transform: translateY(-3px) scale(1.05); }
+  .prompt-box .prompt-btn:active { transform: translateY(1px) scale(0.97); }
+  .prompt-box .prompt-btn.yes { background: #43e97b; color: white; }
+  .prompt-box .prompt-btn.no { background: #f5576c; color: white; }
+
+  #screen-principal { background: linear-gradient(135deg, #2c3e50 0%, #4a6741 100%); }
+  .principal-title { font-family: 'Fredoka One', cursive; font-size: 28px; color: #ecf0f1; margin-bottom: 5px; }
+  .principal-text { font-size: 16px; color: rgba(255,255,255,0.8); font-weight: 600; margin-bottom: 15px; max-width: 350px; text-align: center; }
+  .principal-char { font-size: 60px; animation: principalSway 2s ease-in-out infinite; }
+  @keyframes principalSway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+  #screen-math { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+  .math-header { font-family: 'Fredoka One', cursive; font-size: 28px; margin-bottom: 5px; }
+  .math-header.homework { color: #2d6a6a; }
+  .math-header.test { color: #c0392b; }
+  .math-badge { display: inline-block; padding: 5px 20px; border-radius: 20px; font-family: 'Fredoka One', cursive; font-size: 16px; margin-bottom: 10px; }
+  .math-badge.homework { background: rgba(45,106,106,0.15); color: #2d6a6a; }
+  .math-badge.test { background: rgba(192,57,43,0.15); color: #c0392b; animation: testPulse 1s ease-in-out infinite; }
+  @keyframes testPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .math-progress { font-size: 16px; color: #4a8a8a; font-weight: 700; margin-bottom: 12px; }
+  .math-problem-box { background: rgba(255,255,255,0.5); backdrop-filter: blur(10px); border-radius: 20px; padding: 25px 45px; margin-bottom: 18px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); position: relative; }
+  .math-problem-box.test-box { border: 3px solid rgba(192,57,43,0.3); box-shadow: 0 8px 30px rgba(192,57,43,0.15); }
+  .test-corner { position: absolute; top: -10px; right: -10px; background: #c0392b; color: white; font-family: 'Fredoka One', cursive; font-size: 14px; padding: 4px 12px; border-radius: 12px; transform: rotate(10deg); box-shadow: 0 3px 10px rgba(192,57,43,0.4); animation: testCornerWiggle 2s ease-in-out infinite; }
+  @keyframes testCornerWiggle { 0%,100% { transform: rotate(10deg); } 50% { transform: rotate(15deg); } }
+  .math-problem { font-family: 'Fredoka One', cursive; font-size: 48px; }
+  .math-problem.homework-problem { color: #2d6a6a; }
+  .math-problem.test-problem { color: #c0392b; }
+  .math-input-area { display: flex; gap: 12px; align-items: center; }
+  .math-input { width: 120px; height: 55px; font-size: 28px; font-family: 'Fredoka One', cursive; text-align: center; border: 4px solid rgba(45,106,106,0.3); border-radius: 15px; outline: none; background: rgba(255,255,255,0.7); color: #2d6a6a; transition: all 0.3s ease; }
+  .math-input:focus { border-color: #2d6a6a; box-shadow: 0 0 20px rgba(45,106,106,0.3); }
+  .btn-math { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; font-size: 22px; padding: 14px 35px; }
+  .math-feedback { font-size: 22px; font-weight: 700; margin-top: 12px; min-height: 35px; transition: all 0.3s ease; }
+  .math-feedback.correct { color: #2d8a4e; }
+  .math-feedback.wrong { color: #d32f2f; }
+
+  /* Number Game */
+  #screen-number-game { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+  .ng-header { font-family: 'Fredoka One', cursive; font-size: 28px; color: #fff; margin-bottom: 5px; text-shadow: 2px 2px 0px rgba(0,0,0,0.15); }
+  .ng-step-indicator { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+  .ng-step-dot { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-family: 'Fredoka One', cursive; font-size: 14px; color: rgba(255,255,255,0.5); border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s ease; }
+  .ng-step-dot.active { background: rgba(255,255,255,0.8); color: #4facfe; border-color: #fff; transform: scale(1.15); box-shadow: 0 0 15px rgba(255,255,255,0.4); }
+  .ng-step-dot.done { background: #43e97b; color: #fff; border-color: #43e97b; }
+  .ng-timer { font-family: 'Fredoka One', cursive; font-size: 22px; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); margin-bottom: 5px; }
+  .ng-timer.urgent { color: #ff6b6b; animation: testPulse 0.5s ease-in-out infinite; }
+  .ng-question-box { background: rgba(255,255,255,0.25); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px 35px; margin-bottom: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); text-align: center; }
+  .ng-question { font-family: 'Fredoka One', cursive; font-size: 42px; color: #fff; text-shadow: 2px 2px 0px rgba(0,0,0,0.1); min-height: 60px; }
+  .ng-hint { font-size: 16px; color: rgba(255,255,255,0.8); font-weight: 700; margin-bottom: 8px; }
+  .ng-options { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .ng-option { width: 70px; height: 70px; font-size: 30px; font-family: 'Fredoka One', cursive; border: 4px solid rgba(255,255,255,0.3); border-radius: 16px; background: rgba(255,255,255,0.2); color: #fff; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+  .ng-option:hover { transform: translateY(-4px) scale(1.08); background: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.6); }
+  .ng-option:active { transform: translateY(1px) scale(0.95); }
+  .ng-option.correct { background: #43e97b; border-color: #43e97b; animation: optionPop 0.3s ease; }
+  .ng-option.wrong { background: #f5576c; border-color: #f5576c; animation: optionShake 0.3s ease; }
+  @keyframes optionPop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  @keyframes optionShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .ng-input-area { display: flex; gap: 12px; align-items: center; justify-content: center; }
+  .ng-input { width: 110px; height: 55px; font-size: 28px; font-family: 'Fredoka One', cursive; text-align: center; border: 4px solid rgba(255,255,255,0.3); border-radius: 15px; outline: none; background: rgba(255,255,255,0.7); color: #4facfe; transition: all 0.3s ease; }
+  .ng-input:focus { border-color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+  .btn-ng { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 22px; padding: 14px 35px; }
+  .ng-feedback { font-size: 22px; font-weight: 700; margin-top: 8px; min-height: 30px; }
+  .ng-feedback.correct { color: #43e97b; }
+  .ng-feedback.wrong { color: #ff6b6b; }
+  .ng-objects { font-size: 40px; letter-spacing: 6px; text-align: center; line-height: 1.5; }
+
+  #screen-lunch { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+  .lunch-header { font-family: 'Fredoka One', cursive; font-size: 32px; color: #c76b3a; margin-bottom: 8px; }
+  .lunch-food { font-size: 80px; margin: 10px 0; animation: foodBounce 1.5s ease-in-out infinite; }
+  @keyframes foodBounce { 0%,100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-8px) rotate(-3deg); } 75% { transform: translateY(-8px) rotate(3deg); } }
+  .lunch-text { font-size: 18px; color: #8b6b4a; font-weight: 700; margin-bottom: 8px; max-width: 400px; text-align: center; }
+  .lunch-items { display: flex; gap: 20px; margin: 12px 0; }
+  .lunch-item { font-size: 50px; cursor: pointer; transition: all 0.3s ease; padding: 10px; border-radius: 15px; background: rgba(255,255,255,0.3); }
+  .lunch-item:hover { transform: scale(1.3) rotate(5deg); background: rgba(255,255,255,0.6); }
+
+  #screen-pe { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+  .pe-header { font-family: 'Fredoka One', cursive; font-size: 32px; color: #2d7d4e; margin-bottom: 8px; }
+  .pe-activity { position: relative; width: 300px; height: 170px; margin: 12px 0; }
+  .pe-character { font-size: 75px; position: absolute; left: 50%; transform: translateX(-50%); bottom: 20px; transition: transform 0.15s ease; }
+  .pe-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(45,125,78,0.3); border-radius: 2px; }
+  .pe-stats { display: flex; gap: 30px; margin: 8px 0; }
+  .pe-stat .num { font-family: 'Fredoka One', cursive; font-size: 36px; color: #2d7d4e; }
+  .pe-stat .label { font-size: 14px; color: #4a9a6e; font-weight: 700; }
+  .pe-btn-area { display: flex; gap: 15px; margin-top: 8px; }
+  .btn-pe { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; font-size: 18px; padding: 12px 28px; }
+  .btn-pe.jump { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+  /* BUS RIDE */
+  #screen-busride { background: linear-gradient(135deg, #87ceeb 0%, #98fb98 100%); }
+  .busride-title { font-family: 'Fredoka One', cursive; font-size: 26px; color: #2d5a3d; margin-bottom: 5px; }
+  .busride-scene { position: relative; width: 360px; height: 200px; margin: 10px 0; }
+  .busride-road { position: absolute; bottom: 0; left: 0; right: 0; height: 20px; background: #555; border-radius: 2px; }
+  .busride-road-line { position: absolute; bottom: 9px; left: 0; right: 0; height: 2px; background: repeating-linear-gradient(90deg, #ffd700 0px, #ffd700 10px, transparent 10px, transparent 20px); background-size: 20px 2px; animation: roadLineMove 1s linear infinite; }
+  @keyframes roadLineMove { 0% { background-position: 0 0; } 100% { background-position: -20px 0; } }
+  .busride-moving-bus { font-size: 55px; position: absolute; bottom: 20px; left: -80px; animation: busDrive 10s ease-in-out forwards; }
+  @keyframes busDrive { 0% { left: -80px; } 60% { left: 140px; } 100% { left: 140px; } }
+  .busride-trees { position: absolute; top: 10px; font-size: 30px; }
+  .busride-trees:nth-child(1) { left: 20%; }
+  .busride-trees:nth-child(2) { left: 50%; }
+  .busride-trees:nth-child(3) { left: 80%; }
+  .busride-house { font-size: 60px; position: absolute; bottom: 22px; right: 30px; opacity: 0; animation: houseAppear 10s forwards; }
+  @keyframes houseAppear { 0%,89% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+  .busride-text { font-size: 16px; color: #2d5a3d; font-weight: 700; text-align: center; max-width: 350px; min-height: 40px; }
+  .busride-progress { width: 300px; height: 10px; background: rgba(255,255,255,0.4); border-radius: 5px; margin: 8px 0; overflow: hidden; }
+  .busride-progress-bar { height: 100%; background: linear-gradient(90deg, #43e97b, #38f9d7); border-radius: 5px; animation: progressFill 10s linear forwards; }
+  @keyframes progressFill { 0% { width: 0%; } 100% { width: 100%; } }
+
+  /* OUTSIDE HOUSE */
+  #screen-house { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+  .house-title { font-family: 'Fredoka One', cursive; font-size: 28px; color: #5a3e2b; margin-bottom: 5px; }
+  .house-scene { position: relative; width: 320px; height: 200px; margin: 10px 0; }
+  .house-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 8px; background: #8B7355; border-radius: 2px; }
+  .house-building { font-size: 80px; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); cursor: pointer; transition: all 0.3s ease; }
+  .house-building:hover { transform: translateX(-50%) scale(1.08); }
+  .house-door-area { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); font-size: 16px; cursor: pointer; font-weight: 700; color: #5a3e2b; z-index: 2; animation: doorKnock 0.3s ease-in-out; }
+  .house-char { font-size: 55px; position: absolute; bottom: 12px; left: 20%; }
+  .house-text { font-size: 16px; color: #5a3e2b; font-weight: 700; text-align: center; max-width: 350px; }
+
+  /* INSIDE HOUSE - MOM */
+  #screen-insidehouse { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+  .inside-title { font-family: 'Fredoka One', cursive; font-size: 26px; color: #5a3e2b; margin-bottom: 5px; }
+  .inside-scene { position: relative; width: 320px; height: 220px; margin: 10px 0; }
+  .inside-floor { position: absolute; bottom: 0; left: 0; right: 0; height: 15px; background: #c4a882; border-radius: 2px; }
+  .inside-wall { position: absolute; top: 0; left: 0; right: 0; bottom: 15px; background: linear-gradient(180deg, #fff8dc, #f5deb3); border-radius: 5px; }
+  .inside-mom { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 65px; cursor: pointer; transition: all 0.3s ease; z-index: 3; }
+  .inside-mom:hover { transform: translateX(-50%) scale(1.1); }
+  .inside-char { position: absolute; bottom: 20px; left: 20%; font-size: 55px; z-index: 2; }
+  .inside-couch { position: absolute; bottom: 15px; right: 15%; font-size: 45px; }
+  .inside-table { position: absolute; bottom: 15px; left: 5%; font-size: 30px; }
+  .inside-car { position: absolute; bottom: 5px; left: 5%; font-size: 50px; cursor: pointer; transition: all 0.3s ease; z-index: 4; display: none; animation: carIdle 1s ease-in-out infinite; }
+  .inside-car:hover { transform: scale(1.15); }
+  @keyframes carIdle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .inside-text { font-size: 16px; color: #5a3e2b; font-weight: 700; text-align: center; max-width: 350px; min-height: 40px; }
+  .inside-btn-area { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn-inside { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 16px; padding: 10px 24px; }
+
+  /* SLICK CITY */
+  #screen-slickcity { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .slick-title { font-family: 'Fredoka One', cursive; font-size: 32px; color: #fff; margin-bottom: 5px; text-shadow: 3px 3px 0px rgba(0,0,0,0.2); }
+  .slick-scene { position: relative; width: 360px; height: 220px; margin: 10px 0; }
+  .slick-slide-tall { font-size: 100px; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); z-index: 1; animation: tallSway 1.5s ease-in-out infinite; }
+  @keyframes tallSway { 0%,100% { transform: translateX(-50%) rotate(-2deg); } 50% { transform: translateX(-50%) rotate(2deg); } }
+  .slick-char { font-size: 70px; position: absolute; bottom: 10px; left: 10%; z-index: 2; transition: all 2s ease-in-out; }
+  .slick-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 10px; background: #5a3e2b; border-radius: 2px; }
+  .slick-char.sliding { left: 50%; transform: translateY(-40px) scale(1.2); }
+  .slick-text { font-size: 18px; color: rgba(255,255,255,0.9); font-weight: 700; text-align: center; max-width: 380px; min-height: 40px; }
+  .btn-slick { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; font-size: 20px; padding: 14px 35px; margin-top: 10px; }
+  .slick-timer { font-family: 'Fredoka One', cursive; font-size: 28px; color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.5); margin: 5px 0; }
+  .slick-car { font-size: 55px; position: absolute; bottom: 0; right: 5%; cursor: pointer; transition: all 0.3s ease; display: none; z-index: 3; }
+  .slick-car:hover { transform: scale(1.15); }
+  .slick-car.arriving { display: block; animation: carBounce 0.5s ease-in-out infinite; }
+  @keyframes carBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  /* BEDROOM */
+  #screen-bedroom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 0; }
+  .bedroom-floor { position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #e8d5b7 0%, #d4b896 100%); overflow: hidden; }
+  .bedroom-header { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; font-family: 'Fredoka One', cursive; font-size: 18px; color: #5a3e2b; }
+  .bedroom-bed { position: absolute; z-index: 5; width: 90px; height: 70px; cursor: pointer; text-align: center; bottom: 100px; right: 100px; transition: all 0.3s ease; }
+  .bedroom-bed .bed-emoji { font-size: 50px; }
+  .bedroom-bed .bed-label { font-family: 'Fredoka One', cursive; font-size: 11px; color: #5a3e2b; }
+  .bedroom-bed:hover { transform: scale(1.1); }
+  .bedroom-bed-glow { position: absolute; top: -5px; left: -5px; width: 100px; height: 80px; border-radius: 10px; pointer-events: none; animation: bedGlow 2s ease-in-out infinite; }
+  @keyframes bedGlow { 0%,100% { box-shadow: 0 0 5px rgba(255,215,0,0.2); } 50% { box-shadow: 0 0 25px rgba(255,215,0,0.6); } }
+  .bedroom-door { position: absolute; bottom: 0; left: 10px; width: 70px; height: 100px; text-align: center; }
+  .bedroom-door .bedroom-door-body { width: 60px; height: 85px; background: linear-gradient(135deg, #8b4513, #a0522d); border: 3px solid #5a3e2b; border-radius: 5px 5px 0 0; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto; }
+  .bedroom-door .bedroom-door-label { font-family: 'Fredoka One', cursive; font-size: 8px; color: #5a3e2b; }
+
+  /* MORNING PROMPT */
+  #screen-morning { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+  .morning-title { font-family: 'Fredoka One', cursive; font-size: 32px; color: #5a3e2b; margin-bottom: 8px; }
+  .morning-scene { position: relative; width: 300px; height: 180px; margin: 10px 0; }
+  .morning-mom { font-size: 65px; position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); }
+  .morning-sun { font-size: 50px; position: absolute; top: 10px; right: 20px; animation: sunRise 3s ease-in-out infinite; }
+  @keyframes sunRise { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+  .morning-text { font-size: 18px; color: #5a3e2b; font-weight: 700; text-align: center; max-width: 350px; min-height: 40px; }
+  .morning-btn-area { display: flex; gap: 20px; margin-top: 12px; }
+  .btn-morning { font-size: 20px; padding: 14px 35px; }
+
+  /* Report */
+  #screen-report { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+  .report-card { background: white; border-radius: 24px; padding: 25px 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); max-width: 440px; width: 100%; animation: cardSlideUp 0.6s ease-out; }
+  @keyframes cardSlideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .report-header { text-align: center; margin-bottom: 12px; }
+  .report-emoji { font-size: 40px; display: block; margin-bottom: 3px; }
+  .report-header h2 { font-family: 'Fredoka One', cursive; font-size: 24px; color: #333; }
+  .report-header p { color: #888; font-weight: 600; font-size: 13px; }
+  .report-grades { margin: 12px 0; }
+  .grade-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 2px dashed #eee; }
+  .grade-row:last-child { border-bottom: none; }
+  .grade-row .subject { font-weight: 700; color: #555; font-size: 15px; }
+  .grade-row .grade { font-family: 'Fredoka One', cursive; font-size: 20px; }
+  .grade-row .grade.great { color: #43e97b; }
+  .grade-row .grade.good { color: #f093fb; }
+  .grade-row .grade.okay { color: #f39c12; }
+  .grade-row .grade.bad { color: #e74c3c; }
+  .grade-row .grade.verybad { color: #c0392b; }
+  .grade-row .grade.superbad { color: #8e44ad; }
+  .report-message { text-align: center; font-size: 15px; font-weight: 700; color: #555; margin: 8px 0; padding: 10px; background: #f5f7fa; border-radius: 15px; }
+  .btn-report { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 18px; padding: 12px 35px; margin-top: 6px; }
+
+  #screen-graduation { background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 100%); text-align: center; }
+  .grad-cap { font-size: 80px; animation: gradBounce 1.5s ease-in-out infinite; }
+  @keyframes gradBounce { 0%,100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-10px) rotate(-5deg); } 75% { transform: translateY(-10px) rotate(5deg); } }
+  .grad-title { font-family: 'Fredoka One', cursive; font-size: 36px; color: #fff; text-shadow: 3px 3px 0px rgba(0,0,0,0.2); margin: 10px 0; }
+  .grad-subtitle { font-size: 20px; color: rgba(255,255,255,0.9); font-weight: 700; margin-bottom: 5px; }
+  .grad-next { font-size: 16px; color: rgba(255,255,255,0.7); font-weight: 600; }
+  .btn-grad { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 22px; padding: 16px 45px; margin-top: 15px; animation: pulseBtn 1.5s ease-in-out infinite; }
+
+  .confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; overflow: hidden; }
+  .confetti-piece { position: absolute; width: 10px; height: 20px; top: -20px; animation: confettiFall linear forwards; }
+  @keyframes confettiFall { to { transform: translateY(650px) rotate(720deg); opacity: 0; } }
+  @keyframes starFly { 0% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); } 100% { opacity: 0; transform: scale(2) translateY(-100px) rotate(360deg); } }
+
+  .score-display { position: absolute; top: 15px; left: 15px; z-index: 5; background: rgba(0,0,0,0.2); backdrop-filter: blur(5px); padding: 5px 15px; border-radius: 20px; font-family: 'Fredoka One', cursive; font-size: 18px; color: rgba(255,255,255,0.8); }
+  .notification { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); background: rgba(0,0,0,0.75); backdrop-filter: blur(10px); color: white; padding: 20px 35px; border-radius: 20px; font-family: 'Fredoka One', cursive; font-size: 22px; text-align: center; z-index: 15; pointer-events: none; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); border: 2px solid rgba(255,255,255,0.2); }
+  .notification.show { transform: translate(-50%, -50%) scale(1); }
+  .day-counter { text-align: center; margin-bottom: 5px; }
+  .day-counter .days { font-family: 'Fredoka One', cursive; font-size: 14px; color: #aaa; }
+  .day-counter .progress-dots { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+  .day-counter .dot { width: 12px; height: 12px; border-radius: 50%; background: #ddd; border: 2px solid #ccc; transition: all 0.3s ease; }
+  .day-counter .dot.filled { background: #43e97b; border-color: #2d8a4e; }
+  @keyframes dotPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+  @media (max-width: 850px) {
+    .game-container { width: 95vw; height: 90vh; border-radius: 16px; }
+    .game-title { font-size: 36px; }
+    .gender-card { width: 140px; height: 170px; }
+    .gender-card .emoji { font-size: 50px; }
+    .math-problem { font-size: 36px; }
+    .math-problem-box { padding: 20px 30px; }
+    .report-card { margin: 0 15px; }
+    .grad-title { font-size: 28px; }
+  }
+  @media (max-width: 500px) {
+    .game-title { font-size: 26px; }
+    .gender-options { gap: 20px; }
+    .gender-card { width: 110px; height: 140px; }
+    .gender-card .emoji { font-size: 40px; }
+    .gender-card .label { font-size: 16px; }
+    .math-problem { font-size: 28px; }
+    .math-problem-box { padding: 15px 20px; }
+    .math-input { width: 80px; height: 45px; font-size: 22px; }
+    .cute-char { transform: scale(0.7); }
+    .classroom-desk { transform: scale(0.7); }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+  <div class="bubbles">
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  </div>
+  <button class="music-toggle" id="musicToggle" onclick="toggleMusic()">🔇</button>
+  <div class="score-display" id="scoreDisplay">⭐ <span id="scoreCount">0</span></div>
+  <div class="grade-badge" id="gradeBadge">🎓 Kindergarten</div>
+  <div class="notification" id="notification"></div>
+
+  <!-- START -->
+  <div class="screen active" id="screen-start">
+    <div class="school-emoji">🏫</div>
+    <h1 class="game-title">My School Day!</h1>
+    <p class="game-subtitle">🎒 A fun adventure from Kindergarten!</p>
+    <button class="btn btn-start" onclick="startGame()">▶ Start!</button>
+    <p style="color:rgba(255,255,255,0.6);margin-top:20px;font-size:14px;">Made with ❤️ for little learners</p>
+  </div>
+
+  <!-- GENDER -->
+  <div class="screen" id="screen-gender">
+    <h2 class="gender-title">👋 Who are you?</h2>
+    <p class="gender-subtitle">Pick your character to start school!</p>
+    <div class="gender-options">
+      <div class="gender-card" onclick="selectGender('female')">
+        <div class="emoji">👧</div>
+        <div class="label">Girl</div>
+      </div>
+      <div class="gender-card" onclick="selectGender('male')">
+        <div class="emoji">👦</div>
+        <div class="label">Boy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSROOM -->
+  <div class="screen" id="screen-classroom">
+    <div class="classroom-header">
+      <h2>🏫 Welcome to <span id="className">Kindergarten</span>!</h2>
+      <p>Use arrow keys to walk to your desk! ⬆️⬇️⬅️➡️</p>
+    </div>
+    <div class="classroom-floor" id="classroomFloor">
+      <div class="floor-grid"></div>
+      <div class="classroom-door" id="classroomDoor" style="display:none;" onclick="if(state.showDoor)interactWithDoor()">
+        <div class="door-body">🚪</div>
+        <div class="door-knob"></div>
+        <div class="door-glow"></div>
+        <div class="door-label">EXIT 🚶</div>
+      </div>
+      <div class="classroom-teacher" id="classTeacher" style="top:30px;right:40px;">
+        <div class="t-emoji">👩‍🏫</div>
+        <div class="t-bubble" id="classTeacherBubble">Walk to your desk! 🚶</div>
+      </div>
+      <div class="classroom-desk" id="classroomDesk" style="top:200px;left:500px;">
+        <div class="desk-emoji">📖</div>
+        <div class="desk-label">My Desk</div>
+      </div>
+      <div class="desk-reached-indicator" id="deskReached" style="top:200px;left:500px;display:none;"></div>
+      <div class="cute-char female" id="cuteChar">
+        <div class="char-body">
+          <div class="head"><div class="hair"></div><div class="hair-bow">🎀</div><div class="eye-left"></div><div class="eye-right"></div><div class="blush-left"></div><div class="blush-right"></div><div class="mouth"></div></div>
+          <div class="body"></div><div class="arm-left"></div><div class="arm-right"></div><div class="leg-left"></div><div class="leg-right"></div>
+          <div class="sparkle">✨</div><div class="sparkle">⭐</div><div class="sparkle">💫</div>
+        </div>
+      </div>
+      <div class="control-hint">⬆ ⬇ ⬅ ➡  &nbsp; MOVE WITH ARROW KEYS</div>
+    </div>
+  </div>
+
+  <!-- MATH -->
+  <div class="screen" id="screen-math">
+    <div class="math-badge" id="mathBadge">📚 Homework</div>
+    <h2 class="math-header" id="mathHeader">🧮 Let's Practice!</h2>
+    <p class="math-progress" id="mathProgress">Problem 1 of 4</p>
+    <div class="math-problem-box" id="mathBox">
+      <div class="test-corner" id="testCorner" style="display:none;">📝 TEST</div>
+      <div class="math-problem" id="mathProblem">3 x 4 = ?</div>
+    </div>
+    <div class="math-input-area">
+      <input class="math-input" id="mathAnswer" type="number" placeholder="?" onkeydown="if(event.key==='Enter')checkMathAnswer()">
+      <button class="btn btn-math" onclick="checkMathAnswer()">✓ Check</button>
+    </div>
+    <div class="math-feedback" id="mathFeedback"></div>
+  </div>
+
+  <!-- NUMBER GAME -->
+  <div class="screen" id="screen-number-game">
+    <div class="ng-timer" id="ngTimer">⏱️ 30s</div>
+    <h2 class="ng-header">🔢 Number Game!</h2>
+    <div class="ng-step-indicator" id="ngStepIndicator">
+      <div class="ng-step-dot" data-step="0">1</div>
+      <div class="ng-step-dot" data-step="1">2</div>
+      <div class="ng-step-dot" data-step="2">3</div>
+      <div class="ng-step-dot" data-step="3">4</div>
+    </div>
+    <div class="ng-question-box" id="ngQuestionBox">
+      <div class="ng-question" id="ngQuestion">Which number is bigger?</div>
+      <div class="ng-hint" id="ngHint">Click the bigger number!</div>
+    </div>
+    <div class="ng-options" id="ngOptions"></div>
+    <div class="ng-input-area" id="ngInputArea" style="display:none;">
+      <input class="ng-input" id="ngInput" type="number" placeholder="?" onkeydown="if(event.key==='Enter')submitGuess()">
+      <button class="btn btn-ng" onclick="submitGuess()">✓ Submit</button>
+    </div>
+    <div class="ng-feedback" id="ngFeedback"></div>
+  </div>
+
+  <!-- LUNCH -->
+  <div class="screen" id="screen-lunch">
+    <h2 class="lunch-header">🍽️ Lunch Time!</h2>
+    <div class="lunch-food">🍱</div>
+    <p class="lunch-text" id="lunchText">What would you like to eat today? Pick something yummy!</p>
+    <div class="lunch-items">
+      <div class="lunch-item" onclick="pickLunch('🍝')">🍝</div>
+      <div class="lunch-item" onclick="pickLunch('🥪')">🥪</div>
+      <div class="lunch-item" onclick="pickLunch('🥗')">🥗</div>
+      <div class="lunch-item" onclick="pickLunch('🍕')">🍕</div>
+    </div>
+  </div>
+
+  <!-- PE -->
+  <div class="screen" id="screen-pe">
+    <h2 class="pe-header">🏃 PE Class - Jumping Jacks!</h2>
+    <div class="pe-activity">
+      <div class="pe-character" id="peCharacter">🧑‍🏫</div>
+      <div class="pe-ground"></div>
+    </div>
+    <div class="pe-stats">
+      <div class="pe-stat"><div class="num" id="jumpCount">0</div><div class="label">Jumps</div></div>
+      <div class="pe-stat"><div class="num" id="jumpGoal">10</div><div class="label">Goal</div></div>
+    </div>
+    <p style="color:#2d7d4e;font-weight:700;" id="peMessage">Jump 10 times! Click the buttons! 💪</p>
+    <div class="pe-btn-area">
+      <button class="btn btn-pe jump" onclick="doJump()">🦘 Jump!</button>
+      <button class="btn btn-pe" onclick="finishPE()" id="peDoneBtn" style="opacity:0.5;pointer-events:none;">✅ Done</button>
+    </div>
+  </div>
+
+  <!-- BUS RIDE -->
+  <div class="screen" id="screen-busride">
+    <div class="busride-title">🚌 Riding the Bus Home!</div>
+    <div class="busride-scene">
+      <div class="busride-road"></div>
+      <div class="busride-road-line"></div>
+      <div class="busride-trees">🌳</div>
+      <div class="busride-trees">🌲</div>
+      <div class="busride-trees">🌳</div>
+      <div class="busride-moving-bus" id="movingBus">🚌</div>
+      <div class="busride-house" id="houseOnRide">🏠</div>
+    </div>
+    <div class="busride-progress"><div class="busride-progress-bar"></div></div>
+    <div class="busride-text" id="busRideText">The bus is driving you home... 🚍</div>
+  </div>
+
+  <!-- OUTSIDE HOUSE -->
+  <div class="screen" id="screen-house">
+    <h2 class="house-title">🏡 You're Home!</h2>
+    <div class="house-scene">
+      <div class="house-ground"></div>
+      <div class="house-char" id="houseChar">🧑</div>
+      <div class="house-building" onclick="goInsideHouse()">🏠</div>
+    </div>
+    <p class="house-text">Click on the door 🚪 to go inside!</p>
+  </div>
+
+  <!-- INSIDE HOUSE - MOM -->
+  <div class="screen" id="screen-insidehouse">
+    <h2 class="inside-title">🏠 Inside Your House</h2>
+    <div class="inside-scene">
+      <div class="inside-wall"></div>
+      <div class="inside-floor"></div>
+      <div class="inside-table">🪴</div>
+      <div class="inside-couch">🛋️</div>
+      <div class="inside-char" id="insideChar">🧑</div>
+      <div class="inside-mom" id="insideMom" onclick="talkToMom()">👩</div>
+      <div class="inside-car" id="insideCar" onclick="goToSlickCity()">🚗</div>
+    </div>
+    <p class="inside-text" id="insideText">Hi sweetie! How was school? Click on Mom! 👩</p>
+  </div>
+
+  <!-- SLICK CITY -->
+  <div class="screen" id="screen-slickcity">
+    <h2 class="slick-title">🎢 Slick City!</h2>
+    <div class="slick-scene">
+      <div class="slick-ground"></div>
+      <div class="slick-slide-tall" id="tallSlide">🛝</div>
+      <div class="slick-char" id="slickChar">🧑</div>
+      <div class="slick-car" id="slickCityCar" onclick="goHomeFromSlick()">🚗</div>
+    </div>
+    <div class="slick-timer" id="slickTimer">⏱️ 60s</div>
+    <p class="slick-text" id="slickText">🎉 Mom drove you to Slick City! Go down the tall slide! 🛝</p>
+    <button class="btn btn-slick" onclick="goDownSlide()">🛝 Go down the tall slide!</button>
+  </div>
+
+  <!-- FORGOT BOOK -->
+  <div class="screen" id="screen-forgotbook">
+    <h2 class="forgot-title">📚 Forgot Something!</h2>
+    <div class="forgot-emoji">📖</div>
+    <p class="forgot-text" id="forgotText">You ran back to class! Grab a book to take home for homework! 📝</p>
+    <div class="forgot-bookshelf">
+      <div class="forgot-book" onclick="pickBook('📘')">📘</div>
+      <div class="forgot-book" onclick="pickBook('📙')">📙</div>
+      <div class="forgot-book" onclick="pickBook('📗')">📗</div>
+      <div class="forgot-book" onclick="pickBook('📕')">📕</div>
+    </div>
+    <button class="btn btn-forgot" onclick="skipBook()">🚶 Go home without a book</button>
+  </div>
+
+  <!-- REPORT -->
+  <div class="screen" id="screen-report">
+    <div class="report-card" id="reportCard"></div>
+  </div>
+
+  <!-- BEDROOM -->
+  <div class="screen" id="screen-bedroom">
+    <div class="bedroom-floor">
+      <div class="floor-grid"></div>
+      <div class="bedroom-header">🛏️ Go to your bed to sleep! Use arrow keys! ⬆️⬇️⬅️➡️</div>
+      <div class="bedroom-door" style="bottom:0;left:10px;">
+        <div class="bedroom-door-body">🚪</div>
+        <div class="bedroom-door-label">DOOR</div>
+      </div>
+      <div class="bedroom-bed" id="bedroomBed" onclick="interactWithBed()">
+        <div class="bed-emoji">🛏️</div>
+        <div class="bed-label">🛌 My Bed</div>
+        <div class="bedroom-bed-glow"></div>
+      </div>
+      <div class="cute-char female" id="bedroomChar">
+        <div class="char-body">
+          <div class="head"><div class="hair"></div><div class="hair-bow">🎀</div><div class="eye-left"></div><div class="eye-right"></div><div class="blush-left"></div><div class="blush-right"></div><div class="mouth"></div></div>
+          <div class="body"></div><div class="arm-left"></div><div class="arm-right"></div><div class="leg-left"></div><div class="leg-right"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MORNING -->
+  <div class="screen" id="screen-morning">
+    <div class="morning-title">☀️ Good Morning!</div>
+    <div class="morning-scene">
+      <div class="morning-sun">☀️</div>
+      <div class="morning-mom" id="morningMom">👩</div>
+    </div>
+    <div class="morning-text" id="morningText">"Wake up sleepyhead! Time for school!" - Mom 🌅</div>
+    <div class="morning-btn-area">
+      <button class="prompt-btn yes" onclick="morningAnswer(true)">✅ Wake up!</button>
+      <button class="prompt-btn no" onclick="morningAnswer(false)">❌ Don't wake up</button>
+    </div>
+  </div>
+
+  <!-- GRADUATION -->
+  <div class="screen" id="screen-graduation">
+    <div class="grad-cap">🎓</div>
+    <div class="grad-title" id="gradTitle">🎉 Graduation! 🎉</div>
+    <div class="grad-subtitle" id="gradSubtitle">You passed Kindergarten!</div>
+    <div class="grad-next" id="gradNext">Next up: 1st Grade! 🏫</div>
+    <button class="btn btn-grad" onclick="continueToNextGrade()">▶ Continue to Next Grade!</button>
+  </div>
+
+  <!-- PRINCIPAL -->
+  <div class="screen" id="screen-principal">
+    <div class="principal-char">👨‍💼</div>
+    <div class="principal-title">Principal's Office 🏢</div>
+    <div class="principal-text" id="principalText">"You didn't sit down when the teacher asked! That's not following directions."</div>
+    <div style="margin-top:10px;font-size:40px;">😤</div>
+    <div class="principal-text" style="margin-top:10px;font-size:14px;" id="principalQuestion">Did you learn your lesson?</div>
+    <div class="principal" style="display:flex;gap:20px;margin-top:10px;">
+      <button class="prompt-btn yes" onclick="principalAnswer(true)">✅ Yes, I'm sorry</button>
+      <button class="prompt-btn no" onclick="principalAnswer(false)">❌ No</button>
+    </div>
+  </div>
+
+  <!-- DESK PROMPT -->
+  <div class="prompt-overlay" id="deskPrompt">
+    <div class="prompt-box">
+      <span class="prompt-emoji">💺</span>
+      <div class="prompt-text">Sit down at your desk?</div>
+      <div class="prompt-buttons">
+        <button class="prompt-btn yes" onclick="deskAnswer(true)">✅ Yes</button>
+        <button class="prompt-btn no" onclick="deskAnswer(false)">❌ No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOOR PROMPT -->
+  <div class="prompt-overlay" id="doorPrompt">
+    <div class="prompt-box">
+      <span class="prompt-emoji">🚪</span>
+      <div class="prompt-text">School is out! What do you want to do?</div>
+      <div class="prompt-buttons" style="flex-direction:column;gap:12px;">
+        <button class="prompt-btn yes" onclick="doorAnswer('out')" style="width:100%;">🚶 Go out to the bus stop</button>
+        <button class="prompt-btn no" onclick="doorAnswer('forgot')" style="width:100%;">📚 I forgot something!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-container" id="confettiContainer"></div>
+</div>
+<audio id="bgMusic" loop preload="auto"></audio>
+
+<script>
+const GRADE_NAMES = ['Kindergarten', '1st Grade', '2nd Grade', '3rd Grade', '4th Grade', '5th Grade', '6th Grade', '7th Grade', '8th Grade', '9th Grade', '10th Grade', '11th Grade', '12th Grade'];
+const state = {
+  gender: null, genderEmoji: '👧', isFemale: true,
+  mathProblems: [], currentMath: 0, mathCorrect: 0, mathTotal: 4,
+  lunch: null, jumps: 0, jumpGoal: 10, score: 0, musicOn: false,
+  currentGradeIndex: 0, completedDays: 0, daysInGrade: 10, goodDayCount: 0,
+  charX: 100, charY: 400, deskX: 500, deskY: 200, atDesk: false, movementEnabled: true,
+  principalNoCount: 0, badBehaviorCount: 0,
+  pickedBook: null, showDoor: false, overallGrade: null,
+  slickTimer: 60, slickInterval: null, bedCharX: 100, bedCharY: 400,
+  ngStep: 0, ngCorrect: 0, ngTotal: 4, ngTimer: 30, ngTimerInterval: null, ngActive: false
+};
+const NG_STEPS = [
+  { type: 'count', label: 'Count the objects!', hint: 'How many objects do you see? Count them!' },
+  { type: 'compare', label: 'Which number is bigger?', hint: 'Click the bigger number!' },
+  { type: 'sequence', label: 'What comes next?', hint: 'Type the next number in the sequence!' },
+  { type: 'recognition', label: 'How many fingers?', hint: 'Count the fingers and type the number!' }
+];
+const SOUNDS = {
+  correct: function() { initAudio(); if (!audioCtx) return; var now = audioCtx.currentTime; playNote(523.25, 0.15, now, 'sine'); playNote(659.25, 0.15, now + 0.1, 'sine'); playNote(783.99, 0.2, now + 0.2, 'sine'); },
+  wrong: function() { initAudio(); if (!audioCtx) return; var now = audioCtx.currentTime; playNote(200, 0.15, now, 'sawtooth'); playNote(180, 0.25, now + 0.1, 'sawtooth'); },
+  tick: function() { initAudio(); if (!audioCtx) return; var now = audioCtx.currentTime; playNote(880, 0.05, now, 'sine'); },
+  finish: function() { initAudio(); if (!audioCtx) return; var now = audioCtx.currentTime; playNote(523.25, 0.12, now, 'sine'); playNote(587.33, 0.12, now + 0.12, 'sine'); playNote(659.25, 0.12, now + 0.24, 'sine'); playNote(783.99, 0.3, now + 0.36, 'sine'); }
+};
+let audioCtx = null, musicPlaying = false, melodyTimeout = null;
+const melody = [
+  { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
+  { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.4 }, { note: 659.25, dur: 0.2 }, { note: 587.33, dur: 0.2 },
+  { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.2 }, { note: 659.25, dur: 0.4 }, { note: 523.25, dur: 0.4 },
+  { note: 587.33, dur: 0.15 }, { note: 659.25, dur: 0.15 }, { note: 783.99, dur: 0.15 }, { note: 880.00, dur: 0.15 },
+  { note: 783.99, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 587.33, dur: 0.2 }, { note: 523.25, dur: 0.4 },
+  { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 }, { note: 880.00, dur: 0.2 }, { note: 1046.5, dur: 0.4 },
+  { note: 783.99, dur: 0.2 }, { note: 659.25, dur: 0.3 }, { note: 523.25, dur: 0.3 }
+];
+function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+function playNote(freq, dur, startTime, type) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type || 'square'; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.12, startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(startTime); osc.stop(startTime + dur);
+}
+function startMusic() {
+  if (musicPlaying || !state.musicOn) return;
+  initAudio(); musicPlaying = true;
+  function playMelody() {
+    if (!musicPlaying || !state.musicOn) { musicPlaying = false; return; }
+    const now = audioCtx.currentTime; let time = now;
+    melody.forEach(function(m) { playNote(m.note, m.dur, time, 'square'); time += m.dur; });
+    var bassNotes = [261.63, 261.63, 196.00, 196.00, 261.63, 293.66, 329.63, 261.63];
+    var bt = now;
+    bassNotes.forEach(function(b) { playNote(b, 0.5, bt, 'sawtooth'); bt += 0.5; });
+    melodyTimeout = setTimeout(playMelody, (time - now) * 1000 + 0.1);
+  }
+  playMelody();
+}
+function stopMusic() { musicPlaying = false; if (melodyTimeout) { clearTimeout(melodyTimeout); melodyTimeout = null; } }
+function toggleMusic() {
+  state.musicOn = !state.musicOn;
+  document.getElementById('musicToggle').textContent = state.musicOn ? '🔊' : '🔇';
+  state.musicOn ? startMusic() : stopMusic();
+}
+function goToScreen(fromId, toId, exitClass) {
+  exitClass = exitClass || 'exit-left';
+  var from = document.getElementById(fromId), to = document.getElementById(toId);
+  if (!from || !to) return;
+  from.classList.remove('exit-left', 'exit-right', 'exit-up', 'exit-down');
+  to.classList.remove('exit-left', 'exit-right', 'exit-up', 'exit-down');
+  from.classList.add(exitClass); from.classList.remove('active');
+  to.classList.remove('exit-left', 'exit-right', 'exit-up', 'exit-down');
+  setTimeout(function() {
+    from.style.display = 'none';
+    to.style.display = 'flex';
+    void to.offsetWidth;
+    to.classList.add('active');
+  }, 100);
+}
+function showNotification(text, duration) {
+  duration = duration || 1800;
+  var n = document.getElementById('notification');
+  n.textContent = text; n.classList.add('show');
+  setTimeout(function() { n.classList.remove('show'); }, duration);
+}
+function updateGradeBadge() { document.getElementById('gradeBadge').textContent = '🎓 ' + GRADE_NAMES[state.currentGradeIndex]; }
+function startGame() { goToScreen('screen-start', 'screen-gender', 'exit-left'); }
+function selectGender(gender) {
+  state.gender = gender; state.isFemale = gender === 'female';
+  state.genderEmoji = gender === 'female' ? '👧' : '👦';
+  addScore(10);
+  var char = document.getElementById('cuteChar');
+  char.className = 'cute-char ' + gender;
+  goToScreen('screen-gender', 'screen-classroom', 'exit-left');
+  setTimeout(function() {
+    document.getElementById('className').textContent = GRADE_NAMES[state.currentGradeIndex];
+    document.getElementById('classTeacherBubble').textContent = 'Walk to your desk! Use arrow keys! 🚶';
+    setupClassroomMovement();
+  }, 300);
+}
+function setupClassroomMovement() {
+  var floor = document.getElementById('classroomFloor');
+  var floorW = floor.offsetWidth || 800;
+  var floorH = floor.offsetHeight || 600;
+  state.charX = 100; state.charY = floorH - 120;
+  state.deskX = Math.min(550, floorW - 120); state.deskY = Math.min(250, floorH - 200);
+  state.atDesk = false; state.movementEnabled = true; state.showDoor = false;
+  document.getElementById('classroomDoor').style.display = 'none';
+  document.getElementById('classroomDesk').style.left = state.deskX + 'px';
+  document.getElementById('classroomDesk').style.top = state.deskY + 'px';
+  document.getElementById('deskReached').style.left = state.deskX + 'px';
+  document.getElementById('deskReached').style.top = state.deskY + 'px';
+  document.getElementById('deskReached').style.display = 'none';
+  updateCharPosition();
+  document.removeEventListener('keydown', handleArrowKey);
+  document.addEventListener('keydown', handleArrowKey);
+}
+function updateCharPosition() {
+  document.getElementById('cuteChar').style.left = state.charX + 'px';
+  document.getElementById('cuteChar').style.top = state.charY + 'px';
+}
+function handleArrowKey(e) {
+  if (!state.movementEnabled) return;
+  var key = e.key;
+  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+  e.preventDefault();
+  var step = 15;
+  var floor = document.getElementById('classroomFloor');
+  var floorW = floor.offsetWidth || 800;
+  var floorH = floor.offsetHeight || 600;
+  var margin = 20, charSize = 60;
+  var newX = state.charX, newY = state.charY;
+  if (key === 'ArrowUp') newY = Math.max(margin, state.charY - step);
+  if (key === 'ArrowDown') newY = Math.min(floorH - charSize - margin, state.charY + step);
+  if (key === 'ArrowLeft') newX = Math.max(margin, state.charX - step);
+  if (key === 'ArrowRight') newX = Math.min(floorW - charSize - margin, state.charX + step);
+  if (newX === state.charX && newY === state.charY) return;
+  state.charX = newX; state.charY = newY;
+  updateCharPosition();
+  var dx = state.charX - state.deskX, dy = state.charY - state.deskY;
+  var dist = Math.sqrt(dx*dx + dy*dy);
+  if (dist < 60 && !state.atDesk) {
+    state.atDesk = true; state.movementEnabled = false;
+    document.getElementById('deskReached').style.display = 'block';
+    document.getElementById('classTeacherBubble').textContent = 'Do you want to sit down?';
+    document.getElementById('deskPrompt').classList.add('show');
+  } else if (dist >= 60 && state.atDesk) {
+    state.atDesk = false;
+    document.getElementById('deskReached').style.display = 'none';
+  }
+  var char = document.getElementById('cuteChar');
+  char.style.transition = 'transform 0.08s ease';
+  char.style.transform = 'scale(1.05)';
+  setTimeout(function() { char.style.transform = 'scale(1)'; }, 80);
+}
+function deskAnswer(wantsToSit) {
+  document.getElementById('deskPrompt').classList.remove('show');
+  if (wantsToSit) {
+    document.getElementById('classTeacherBubble').textContent = 'Great! Time to learn! 📚';
+    showNotification('📚 Let\'s learn!', 800);
+    setTimeout(function() { goToHomework(); }, 900);
+  } else {
+    state.badBehaviorCount++; state.principalNoCount = 0;
+    document.getElementById('classTeacherBubble').textContent = 'That\'s not following directions! 🚫';
+    if (state.badBehaviorCount >= 3) {
+      showNotification('🚫 Sent to the Principal! (That\'s 3 times!)', 1500);
+      setTimeout(function() {
+        document.removeEventListener('keydown', handleArrowKey);
+        document.getElementById('principalText').textContent = '"This is your 3rd time here. We\'re calling your parents!" - Principal 👨‍💼';
+        document.getElementById('principalQuestion').textContent = 'Your parents have been called. You need to go back to class now.';
+        document.querySelector('#screen-principal .prompt-btn.yes').style.display = 'none';
+        document.querySelector('#screen-principal .prompt-btn.no').textContent = '✅ OK, I understand';
+        document.querySelector('#screen-principal .prompt-btn.no').onclick = function() { state.badBehaviorCount = 0; goBackToClassFromPrincipal(); };
+        document.querySelector('#screen-principal .principal-char').textContent = '😤👨‍💼📞';
+        goToScreen('screen-classroom', 'screen-principal', 'exit-down');
+      }, 1200);
+    } else {
+      showNotification('🚫 Sent to the Principal!', 1200);
+      setTimeout(function() {
+        document.removeEventListener('keydown', handleArrowKey);
+        goToScreen('screen-classroom', 'screen-principal', 'exit-down');
+      }, 1200);
+    }
+  }
+}
+function goBackToClassFromPrincipal() {
+  state.atDesk = false; state.movementEnabled = true;
+  document.getElementById('deskReached').style.display = 'none';
+  document.querySelector('#screen-principal .prompt-btn.yes').style.display = 'inline-block';
+  document.querySelector('#screen-principal .prompt-btn.no').textContent = '❌ No';
+  document.querySelector('#screen-principal .prompt-btn.no').onclick = function() { principalAnswer(false); };
+  document.querySelector('#screen-principal .principal-char').textContent = '👨‍💼';
+  goToScreen('screen-principal', 'screen-classroom', 'exit-up');
+  document.getElementById('classTeacherBubble').textContent = 'Time to work! 📚';
+  document.getElementById('className').textContent = GRADE_NAMES[state.currentGradeIndex];
+  setupClassroomMovement();
+}
+function principalAnswer(learnedLesson) {
+  if (learnedLesson) {
+    document.getElementById('principalText').textContent = '"Good, I\'m glad you understand. Now go back to class." - Principal 👨‍💼';
+    document.querySelector('#screen-principal .principal-char').textContent = '👨‍💼👍';
+    showNotification('✅ You learned your lesson!', 1500);
+    setTimeout(goBackToClassFromPrincipal, 1800);
+  } else {
+    state.principalNoCount++;
+    if (state.principalNoCount >= 2) {
+      document.getElementById('principalText').textContent = '"That\'s it! We\'re calling your parents!" - Principal 👨‍💼📞';
+      document.querySelector('#screen-principal .principal-char').textContent = '📞👨‍💼';
+      document.getElementById('principalQuestion').textContent = 'Your parents talked to the principal. Go back to class now.';
+      document.querySelector('#screen-principal .prompt-btn.yes').style.display = 'none';
+      document.querySelector('#screen-principal .prompt-btn.no').textContent = '✅ OK, I\'ll behave';
+      document.querySelector('#screen-principal .prompt-btn.no').onclick = function() {
+        document.querySelector('#screen-principal .prompt-btn.yes').style.display = 'inline-block';
+        document.querySelector('#screen-principal .prompt-btn.no').textContent = '❌ No';
+        document.querySelector('#screen-principal .prompt-btn.no').onclick = function() { principalAnswer(false); };
+        state.principalNoCount = 0;
+        showNotification('📞 Parents called! Go back to class!', 1500);
+        setTimeout(goBackToClassFromPrincipal, 1600);
+      };
+      showNotification('📞 Calling your parents!', 1500);
+    } else {
+      document.getElementById('principalText').textContent = '"You STILL don\'t listen? Then you\'re staying here a bit longer!" - Principal 👨‍💼';
+      document.querySelector('#screen-principal .principal-char').textContent = '😤👨‍💼';
+      showNotification('❌ You have to stay longer!', 1500);
+      setTimeout(function() {
+        document.getElementById('principalText').textContent = '"I\'ll ask you one more time..." - Principal 👨‍💼';
+        document.querySelector('#screen-principal .principal-char').textContent = '👨‍💼';
+        document.getElementById('principalQuestion').textContent = 'Did you learn your lesson?';
+        document.querySelector('#screen-principal .prompt-btn.yes').onclick = function() { principalAnswer(true); };
+        document.querySelector('#screen-principal .prompt-btn.no').onclick = function() { principalAnswer(false); };
+      }, 2000);
+    }
+  }
+}
+function goToHomework() {
+  document.removeEventListener('keydown', handleArrowKey);
+  generateMathProblems();
+  goToScreen('screen-classroom', 'screen-math', 'exit-up');
+}
+function generateMathProblems() {
+  state.mathProblems = []; state.currentMath = 0; state.mathCorrect = 0; state.mathTotal = 4;
+  var grade = state.currentGradeIndex;
+  var maxNum = Math.min(grade + 3, 12);
+  for (var i = 0; i < 4; i++) {
+    var a = Math.floor(Math.random() * Math.max(2, maxNum - 1)) + 1;
+    var b = Math.floor(Math.random() * Math.max(2, maxNum - 1)) + 1;
+    state.mathProblems.push({ a: a, b: b, answer: a * b, isHomework: i < 2 });
+  }
+  showMathProblem();
+}
+function showMathProblem() {
+  if (state.currentMath >= state.mathProblems.length) {
+    showNotification('🎉 Math complete! Now for the Number Game! 🔢', 1500);
+    setTimeout(function() { goToScreen('screen-math', 'screen-number-game', 'exit-right'); startNumberGame(); }, 1500);
+    return;
+  }
+  var prob = state.mathProblems[state.currentMath];
+  var badge = document.getElementById('mathBadge'), header = document.getElementById('mathHeader');
+  var probEl = document.getElementById('mathProblem'), box = document.getElementById('mathBox');
+  var corner = document.getElementById('testCorner'), progress = document.getElementById('mathProgress');
+  if (prob.isHomework) {
+    badge.textContent = '📚 Homework'; badge.className = 'math-badge homework';
+    header.textContent = '🧮 Homework Time!'; header.className = 'math-header homework';
+    probEl.className = 'math-problem homework-problem';
+    box.className = 'math-problem-box'; corner.style.display = 'none';
+    progress.textContent = 'Homework ' + (state.currentMath + 1) + ' of 2';
+  } else {
+    badge.textContent = '📝 TEST!'; badge.className = 'math-badge test';
+    header.textContent = '🧮 TEST TIME!'; header.className = 'math-header test';
+    probEl.className = 'math-problem test-problem';
+    box.className = 'math-problem-box test-box'; corner.style.display = 'block';
+    progress.textContent = 'Test Question ' + (state.currentMath + 1 - 2) + ' of 2';
+  }
+  probEl.textContent = prob.a + ' x ' + prob.b + ' = ?';
+  document.getElementById('mathAnswer').value = '';
+  document.getElementById('mathFeedback').textContent = '';
+  document.getElementById('mathAnswer').focus();
+}
+function checkMathAnswer() {
+  if (state.currentMath >= state.mathProblems.length) return;
+  var prob = state.mathProblems[state.currentMath];
+  var input = document.getElementById('mathAnswer');
+  var userAnswer = parseInt(input.value);
+  var feedback = document.getElementById('mathFeedback');
+  if (isNaN(userAnswer)) { feedback.textContent = '🤔 Type a number first!'; feedback.className = 'math-feedback wrong'; return; }
+  if (userAnswer === prob.answer) {
+    feedback.textContent = prob.isHomework ? '✅ Homework correct! Great job! ⭐' : "✅ Test correct! You're amazing! 🌟";
+    feedback.className = 'math-feedback correct';
+    state.mathCorrect++;
+    addScore(prob.isHomework ? 15 : 30);
+    spawnStars();
+  } else {
+    feedback.textContent = prob.isHomework ? '❌ Oops! The answer was ' + prob.answer + '. Try again! 💪' : '❌ Test answer was ' + prob.answer + '. Keep trying! 💪';
+    feedback.className = 'math-feedback wrong';
+  }
+  state.currentMath++;
+  setTimeout(function() { showMathProblem(); }, state.currentMath < state.mathProblems.length ? 1200 : 1300);
+}
+function pickLunch(emoji) {
+  if (state.lunch !== null) return;
+  state.lunch = emoji; addScore(10);
+  document.getElementById('lunchText').textContent = 'Yummy! You chose ' + emoji + '! That looks delicious!';
+  document.querySelectorAll('.lunch-item').forEach(function(item) { if (item.textContent !== emoji) { item.style.opacity = '0.3'; item.style.pointerEvents = 'none'; } });
+  document.querySelector('.lunch-food').textContent = emoji;
+  setTimeout(function() { resetPE(); goToScreen('screen-lunch', 'screen-pe', 'exit-left'); }, 1500);
+}
+function resetPE() {
+  state.jumps = 0; state.jumpGoal = Math.floor(Math.random() * 6) + 8;
+  document.getElementById('jumpCount').textContent = '0';
+  document.getElementById('jumpGoal').textContent = state.jumpGoal;
+  document.getElementById('peMessage').textContent = 'Jump ' + state.jumpGoal + ' times! Click the buttons! 💪';
+  document.getElementById('peCharacter').textContent = state.genderEmoji;
+  var doneBtn = document.getElementById('peDoneBtn');
+  doneBtn.style.opacity = '0.5'; doneBtn.style.pointerEvents = 'none'; doneBtn.style.animation = '';
+}
+function doJump() {
+  if (state.jumps >= state.jumpGoal) return;
+  state.jumps++;
+  document.getElementById('jumpCount').textContent = state.jumps;
+  var char = document.getElementById('peCharacter');
+  char.style.transition = 'transform 0.15s ease';
+  char.style.transform = 'translateY(-40px)';
+  setTimeout(function() { char.style.transform = 'translateY(0)'; }, 150);
+  if (state.jumps >= state.jumpGoal) {
+    document.getElementById('peMessage').textContent = '🎉 You did it! Click Done!';
+    var doneBtn = document.getElementById('peDoneBtn');
+    doneBtn.style.opacity = '1'; doneBtn.style.pointerEvents = 'all';
+    doneBtn.style.animation = 'pulseBtn 1s ease-in-out infinite';
+    addScore(20); spawnStars();
+  } else {
+    var remaining = state.jumpGoal - state.jumps;
+    var msgs = ['Great jump! 🦘', 'Keep going! 💪', 'So bouncy! 🎈', 'Almost there! ⭐', "You're amazing! 🌟"];
+    document.getElementById('peMessage').textContent = msgs[Math.floor(Math.random() * msgs.length)] + ' (' + remaining + ' more!)';
+  }
+}
+function finishPE() {
+  if (state.jumps < state.jumpGoal) return;
+  addScore(10);
+  setTimeout(function() { goToScreen('screen-pe', 'screen-report', 'exit-right'); generateReport(); }, 300);
+}
+
+// ============== REPORT CARD ==============
+function getGradeLetter(score, total, behaviorCount) {
+  var pct = total > 0 ? score / total : 0;
+  if (behaviorCount >= 3) return { grade: 'FF', cls: 'superbad' };
+  if (behaviorCount >= 2) return { grade: 'F-', cls: 'verybad' };
+  if (pct === 1) return { grade: 'A+', cls: 'great' };
+  if (pct >= 0.75) return { grade: 'A', cls: 'great' };
+  if (pct >= 0.5) return { grade: 'B', cls: 'good' };
+  if (pct >= 0.25) return { grade: 'C', cls: 'okay' };
+  if (pct > 0) return { grade: 'D', cls: 'bad' };
+  return { grade: 'F', cls: 'bad' };
+}
+function generateReport() {
+  var mathResult = getGradeLetter(state.mathCorrect, state.mathTotal, state.badBehaviorCount);
+  var peResult = getGradeLetter(state.jumps, state.jumpGoal, 0);
+  var worstBehavior = state.badBehaviorCount;
+  var mathPct = state.mathTotal > 0 ? state.mathCorrect / state.mathTotal : 0;
+  var overallGrade, overallClass;
+  if (worstBehavior >= 3) { overallGrade = 'FF'; overallClass = 'superbad'; }
+  else if (worstBehavior >= 2) { overallGrade = 'F-'; overallClass = 'verybad'; }
+  else if (mathPct === 1) { overallGrade = 'A+'; overallClass = 'great'; }
+  else if (mathPct >= 0.75) { overallGrade = 'A'; overallClass = 'great'; }
+  else if (mathPct >= 0.5) { overallGrade = 'B'; overallClass = 'good'; }
+  else if (mathPct >= 0.25) { overallGrade = 'C'; overallClass = 'okay'; }
+  else if (mathPct > 0) { overallGrade = 'D'; overallClass = 'bad'; }
+  else { overallGrade = 'F'; overallClass = 'bad'; }
+  state.overallGrade = overallGrade;
+
+  var lunchNames = { '🍝': 'Pasta', '🥪': 'Sandwich', '🥗': 'Salad', '🍕': 'Pizza' };
+  var lunchName = lunchNames[state.lunch] || 'Lunch';
+  var daysProgress = state.completedDays + 1;
+  var dotsToGraduate = state.daysInGrade;
+  var msg;
+  if (overallClass === 'superbad') msg = '"Oh dear... FF! We need to have a serious talk." - Principal 😠';
+  else if (overallClass === 'verybad') msg = '"F-! You\'ve been to the office too many times." - Principal 😤';
+  else if (overallGrade === 'A+') msg = '"Amazing! A+! ' + state.mathCorrect + '/4 correct! Star student!" - Ms. Teacher 🌟';
+  else if (overallGrade === 'A') msg = '"Great work! ' + state.mathCorrect + '/4 in math! Keep it up!" - Ms. Teacher 👍';
+  else if (overallGrade === 'B') msg = '"Good job! ' + state.mathCorrect + '/4 correct! Keep trying!" - Ms. Teacher 💪';
+  else if (overallGrade === 'C') msg = '"Not bad! ' + state.mathCorrect + '/4 correct. Study more!" - Ms. Teacher 📚';
+  else if (overallGrade === 'D') msg = '"Hmm, only ' + state.mathCorrect + '/4 correct. Let\'s try harder." - Ms. Teacher 🤔';
+  else msg = '"Oh no... F! ' + state.mathCorrect + '/4 correct. We need more practice." - Ms. Teacher 😥';
+  var dotsHtml = '';
+  for (var i = 0; i < dotsToGraduate; i++) { dotsHtml += '<div class="dot ' + (i < daysProgress ? 'filled' : '') + '"></div>'; }
+  var ngResult = getGradeLetter(state.ngCorrect, state.ngTotal, 0);
+  document.getElementById('reportCard').innerHTML = '<div class="report-header"><span class="report-emoji">📋</span><h2>' + state.genderEmoji + ' Report Card</h2><p>' + (state.gender === 'female' ? 'Girl' : 'Boy') + ' • ' + GRADE_NAMES[state.currentGradeIndex] + ' • Day ' + daysProgress + '/' + dotsToGraduate + '</p></div><div class="day-counter"><div class="days">Progress to Graduation:</div><div class="progress-dots">' + dotsHtml + '</div></div><div class="report-grades"><div class="grade-row"><span class="subject">📚 Overall</span><span class="grade ' + overallClass + '">' + overallGrade + '</span></div><div class="grade-row"><span class="subject">📝 Math</span><span class="grade ' + mathResult.cls + '">' + mathResult.grade + '</span></div><div class="grade-row"><span class="subject">🔢 Number Game</span><span class="grade ' + ngResult.cls + '">' + ngResult.grade + '</span></div><div class="grade-row"><span class="subject">🍽️ Lunch (' + lunchName + ')</span><span class="grade great">A+ ✅</span></div><div class="grade-row"><span class="subject">🏃 PE (' + state.jumps + ' jumps)</span><span class="grade ' + peResult.cls + '">' + peResult.grade + '</span></div><div class="grade-row"><span class="subject">👮 Office Visits</span><span class="grade ' + (state.badBehaviorCount > 0 ? 'bad' : 'great') + '">' + state.badBehaviorCount + 'x</span></div></div><div class="report-message">' + msg + '</div><div style="text-align:center;"><p style="font-weight:700;color:#888;margin-bottom:8px;">⭐ Total Score: ' + state.score + ' points! ⭐</p><button class="btn btn-report" onclick="completeSchoolDay()">✅ End School Day</button></div>';
+  if (overallGrade === 'A+' || overallGrade === 'A') spawnConfetti(20);
+  else if (overallGrade === 'B') spawnConfetti(8);
+}
+
+// ============== END OF SCHOOL DAY - DOOR ==============
+function completeSchoolDay() {
+  state.completedDays++;
+  goToScreen('screen-report', 'screen-classroom', 'exit-up');
+  setTimeout(function() {
+    document.getElementById('classTeacherBubble').textContent = 'School is over! Time to go home! 🏠';
+    document.getElementById('classroomDoor').style.display = 'block';
+    state.showDoor = true; state.movementEnabled = true;
+    document.addEventListener('keydown', handleArrowKey);
+    showNotification('🔔 School is out! Walk to the door! 🚪', 2500);
+  }, 600);
+}
+function interactWithDoor() {
+  if (!state.showDoor) return;
+  state.movementEnabled = false;
+  document.removeEventListener('keydown', handleArrowKey);
+  document.getElementById('doorPrompt').classList.add('show');
+}
+function doorAnswer(choice) {
+  document.getElementById('doorPrompt').classList.remove('show');
+  if (choice === 'out') { startBusRide(); }
+  else { goToScreen('screen-classroom', 'screen-forgotbook', 'exit-left'); }
+}
+
+// ============== BUS RIDE ==============
+function startBusRide() {
+  goToScreen('screen-classroom', 'screen-busride', 'exit-left');
+  document.getElementById('busRideText').textContent = 'The bus is driving you home... 🚍';
+  setTimeout(function() {
+    document.getElementById('busRideText').textContent = '🏠 Look! Your house is coming up! Almost there!';
+  }, 6000);
+  setTimeout(function() {
+    document.getElementById('busRideText').textContent = '🎉 We\'re home! Click to get off the bus! 🚌';
+    document.getElementById('houseOnRide').style.opacity = '1';
+    document.getElementById('houseOnRide').style.transform = 'scale(1)';
+    document.getElementById('busRideText').innerHTML = '🎉 We\'re home! <button class="btn btn-inside" onclick="getOffBus()" style="margin-top:8px;display:inline-block;">🚪 Get off the bus!</button>';
+  }, 10000);
+}
+function getOffBus() {
+  goToScreen('screen-busride', 'screen-house', 'exit-left');
+  document.getElementById('houseChar').textContent = state.genderEmoji;
+}
+
+// ============== OUTSIDE HOUSE ==============
+function goInsideHouse() {
+  goToScreen('screen-house', 'screen-insidehouse', 'exit-up');
+  document.getElementById('insideChar').textContent = state.genderEmoji;
+  document.getElementById('insideText').textContent = 'Hi sweetie! How was school? Click on Mom! 👩';
+}
+
+// ============== MOM ==============
+function talkToMom() {
+  var grade = state.overallGrade;
+  var msg;
+  if (grade === 'A+' || grade === 'A') {
+    msg = '"Wow! You got ' + grade + '! I\'m so proud of you! Let\'s take the car to SLICK CITY! 🎢" - Mom 😊';
+    document.getElementById('insideText').textContent = msg;
+    document.getElementById('insideMom').textContent = '👩🎉';
+    document.getElementById('insideCar').style.display = 'block';
+    document.getElementById('insideBtnArea').innerHTML = '<p style="font-size:13px;color:#8b6b4a;">Click on the car 🚗 to go to Slick City!</p>';
+    spawnConfetti(25);
+  } else if (grade === 'B') {
+    msg = '"Good job on your ' + grade + '! Let\'s take the car to Slick City! 🎢" - Mom 🙂';
+    document.getElementById('insideText').textContent = msg;
+    document.getElementById('insideMom').textContent = '👩👍';
+    document.getElementById('insideCar').style.display = 'block';
+    document.getElementById('insideBtnArea').innerHTML = '<p style="font-size:13px;color:#8b6b4a;">Click on the car 🚗 to go to Slick City!</p>';
+    spawnConfetti(10);
+  } else if (grade === 'C') {
+    msg = '"A ' + grade + ' is okay. Let\'s go to Slick City and you can do better tomorrow! 💪" - Mom 😐';
+    document.getElementById('insideText').textContent = msg;
+    document.getElementById('insideMom').textContent = '👩💪';
+    document.getElementById('insideCar').style.display = 'block';
+    document.getElementById('insideBtnArea').innerHTML = '<p style="font-size:13px;color:#8b6b4a;">Click on the car 🚗 to go to Slick City!</p>';
+  } else if (grade === 'F-' || grade === 'FF') {
+    msg = '"' + grade + '?! And you went to the office ' + state.badBehaviorCount + ' times! No Slick City. Study time! 📚" - Mom 😠';
+    document.getElementById('insideText').textContent = msg;
+    document.getElementById('insideMom').textContent = '👩😤';
+    document.getElementById('insideCar').style.display = 'none';
+    document.getElementById('insideBtnArea').innerHTML = '<button class="btn btn-inside" onclick="finishSchoolDay()">📚 Go study</button>';
+  } else {
+    msg = '"A ' + grade + '... We need to work harder. Maybe some practice will help! 📚" - Mom 🤔';
+    document.getElementById('insideText').textContent = msg;
+    document.getElementById('insideMom').textContent = '👩📚';
+    document.getElementById('insideCar').style.display = 'none';
+    document.getElementById('insideBtnArea').innerHTML = '<button class="btn btn-inside" onclick="finishSchoolDay()">📚 Practice more</button>';
+  }
+}
+function goToSlickCity() {
+  goToScreen('screen-insidehouse', 'screen-slickcity', 'exit-up');
+  document.getElementById('slickChar').textContent = state.genderEmoji;
+  document.getElementById('slickChar').className = 'slick-char';
+  document.getElementById('slickChar').style.left = '10%';
+  document.getElementById('slickCityCar').className = 'slick-car';
+  document.getElementById('slickCityCar').style.display = 'none';
+  document.querySelector('.btn-slick').style.display = 'inline-block';
+  document.getElementById('slickText').textContent = '🎉 You\'re at Slick City! Go down the TALL slide! 🛝';
+  state.slickTimer = 60;
+  if (state.slickInterval) clearInterval(state.slickInterval);
+  state.slickInterval = setInterval(function() {
+    state.slickTimer--;
+    var timerEl = document.getElementById('slickTimer');
+    if (timerEl) timerEl.textContent = '⏱️ ' + state.slickTimer + 's';
+    if (state.slickTimer <= 0) {
+      clearInterval(state.slickInterval);
+      state.slickInterval = null;
+      document.getElementById('slickCityCar').style.display = 'block';
+      document.getElementById('slickCityCar').className = 'slick-car arriving';
+      document.getElementById('slickText').innerHTML = '"Time to go home now! Let\'s go!" - Mom 🚗<br><span style="font-size:14px;">Click on the car 🚗 to go home!</span>';
+    }
+  }, 1000);
+}
+function goDownSlide() {
+  var char = document.getElementById('slickChar');
+  char.classList.add('sliding');
+  char.style.left = '50%';
+  document.getElementById('slickText').textContent = 'Wheee! Going down the tall slide! 🎉';
+  spawnConfetti(20);
+  setTimeout(function() {
+    char.classList.remove('sliding');
+    char.style.left = '10%';
+    document.getElementById('slickText').textContent = 'That was awesome! Go again or wait for Mom! 🛝';
+  }, 2500);
+}
+function goHomeFromSlick() {
+  if (state.slickInterval) { clearInterval(state.slickInterval); state.slickInterval = null; }
+  document.getElementById('slickText').textContent = 'Mom is driving you home... 🚗';
+  document.getElementById('slickCityCar').style.display = 'none';
+  setTimeout(function() {
+    goToBedroom();
+  }, 2000);
+}
+function goToBedroom() {
+  state.movementEnabled = true;
+  state.bedCharX = 100;
+  state.bedCharY = 400;
+  updateBedCharPosition();
+  document.getElementById('bedroomChar').className = 'cute-char ' + state.gender;
+  document.getElementById('bedroomChar').style.display = 'block';
+  goToScreen('screen-slickcity', 'screen-bedroom', 'exit-right');
+  document.addEventListener('keydown', handleBedroomArrowKey);
+}
+function updateBedCharPosition() {
+  var char = document.getElementById('bedroomChar');
+  if (!char) return;
+  char.style.left = state.bedCharX + 'px';
+  char.style.top = state.bedCharY + 'px';
+}
+function handleBedroomArrowKey(e) {
+  if (!state.movementEnabled) return;
+  var key = e.key;
+  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+  e.preventDefault();
+  var step = 15;
+  var margin = 20, charSize = 60;
+  var newX = state.bedCharX, newY = state.bedCharY;
+  if (key === 'ArrowUp') newY = Math.max(margin, state.bedCharY - step);
+  if (key === 'ArrowDown') newY = Math.min(500 - charSize, state.bedCharY + step);
+  if (key === 'ArrowLeft') newX = Math.max(margin, state.bedCharX - step);
+  if (key === 'ArrowRight') newX = Math.min(800 - charSize, state.bedCharX + step);
+  if (newX === state.bedCharX && newY === state.bedCharY) return;
+  state.bedCharX = newX; state.bedCharY = newY;
+  updateBedCharPosition();
+  // Check if near bed (bed is at right: about 600-700 x, 400-470 y)
+  var bedX = 650, bedY = 420;
+  var dx = state.bedCharX - bedX, dy = state.bedCharY - bedY;
+  var dist = Math.sqrt(dx*dx + dy*dy);
+  if (dist < 70) {
+    document.getElementById('bedroomBed').style.transform = 'scale(1.15)';
+  } else {
+    document.getElementById('bedroomBed').style.transform = 'scale(1)';
+  }
+}
+function interactWithBed() {
+  state.movementEnabled = false;
+  document.removeEventListener('keydown', handleBedroomArrowKey);
+  showNotification('🛌 Goodnight! Sleep tight!', 1500);
+  setTimeout(function() {
+    goToScreen('screen-bedroom', 'screen-morning', 'exit-up');
+  }, 1800);
+}
+function morningAnswer(wakesUp) {
+  if (wakesUp) {
+    document.getElementById('morningText').textContent = '"Good! Get ready for a new school day!" - Mom ☀️';
+    document.getElementById('morningMom').textContent = '👩☀️';
+    showNotification('☀️ Time for school!', 1000);
+    setTimeout(function() {
+      resetForNewDay();
+    }, 1500);
+  } else {
+    document.getElementById('morningText').textContent = '"Come on sleepyhead! You\'ll be late!" - Mom 😅';
+    document.getElementById('morningMom').textContent = '👩😅';
+    setTimeout(function() {
+      document.getElementById('morningText').textContent = '"Wake up sleepyhead! Time for school!" - Mom 🌅';
+      document.getElementById('morningMom').textContent = '👩';
+    }, 2000);
+  }
+}
+
+// ============== FORGOT BOOK ==============
+function pickBook(emoji) {
+  state.pickedBook = emoji;
+  document.getElementById('forgotText').textContent = 'Great! You grabbed ' + emoji + ' to read at home! Now go to the bus! 🚌';
+  document.querySelectorAll('.forgot-book').forEach(function(item) { if (item.textContent !== emoji) { item.style.opacity = '0.3'; item.style.pointerEvents = 'none'; } });
+  addScore(10);
+  setTimeout(function() { startBusRide(); }, 1500);
+}
+function skipBook() {
+  document.getElementById('forgotText').textContent = 'You decided not to bring a book... Off to the bus! 🚶';
+  setTimeout(function() { startBusRide(); }, 1200);
+}
+
+// ============== GRADUATION ==============
+function showGraduation() {
+  var gradeName = GRADE_NAMES[state.currentGradeIndex];
+  document.getElementById('gradTitle').textContent = '🎉 Graduation Day! 🎉';
+  document.getElementById('gradSubtitle').textContent = 'You passed ' + gradeName + '!';
+  document.getElementById('gradNext').textContent = state.currentGradeIndex + 1 < GRADE_NAMES.length ? 'Next up: ' + GRADE_NAMES[state.currentGradeIndex + 1] + '! 🏫' : '🎊 You graduated from school! Congratulations! 🎊';
+  spawnConfetti(50);
+  goToScreen('screen-busride', 'screen-graduation', 'exit-up');
+}
+function continueToNextGrade() {
+  state.currentGradeIndex++; state.completedDays = 0;
+  if (state.currentGradeIndex >= GRADE_NAMES.length) {
+    showNotification('🎊 SCHOOL COMPLETE! You did it! 🎊', 3000);
+    setTimeout(function() { resetForNewDay(); }, 3000);
+    return;
+  }
+  updateGradeBadge();
+  showNotification('🎓 Welcome to ' + GRADE_NAMES[state.currentGradeIndex] + '!', 2500);
+  setTimeout(function() { resetForNewDay(); }, 2500);
+}
+function finishSchoolDay() {
+  if (state.completedDays >= state.daysInGrade) { showGraduation(); }
+  else { showNotification('🎉 Day ' + state.completedDays + ' of ' + state.daysInGrade + ' complete!', 2000);
+    setTimeout(function() { resetForNewDay(); }, 2000); }
+}
+function resetForNewDay() {
+  state.lunch = null; state.jumps = 0; state.mathCorrect = 0; state.mathTotal = 0; state.currentMath = 0; state.mathProblems = [];
+  state.principalNoCount = 0; state.pickedBook = null;
+  state.ngStep = 0; state.ngCorrect = 0; state.ngTotal = NG_STEPS.length; state.ngTimer = 30; state.ngActive = false;
+  if (state.ngTimerInterval) { clearInterval(state.ngTimerInterval); state.ngTimerInterval = null; }
+  document.getElementById('lunchText').textContent = 'What would you like to eat today? Pick something yummy!';
+  document.querySelector('.lunch-food').textContent = '🍱';
+  document.querySelectorAll('.lunch-item').forEach(function(item) { item.style.opacity = '1'; item.style.pointerEvents = 'all'; });
+  document.getElementById('confettiContainer').innerHTML = '';
+  ['screen-report','screen-graduation','screen-busride','screen-house','screen-insidehouse','screen-slickcity','screen-forgotbook'].forEach(function(id) { var el = document.getElementById(id); if(el) { el.classList.remove('active'); el.style.display = 'none'; } });
+  var classroom = document.getElementById('screen-classroom');
+  classroom.style.display = 'flex';
+  classroom.classList.remove('exit-left','exit-right','exit-up','exit-down');
+  void classroom.offsetWidth;
+  classroom.classList.add('active');
+  document.getElementById('className').textContent = GRADE_NAMES[state.currentGradeIndex];
+  document.getElementById('classTeacherBubble').textContent = 'Welcome back! Walk to your desk! 🚶';
+  state.atDesk = false; state.movementEnabled = true; state.showDoor = false;
+  document.getElementById('classroomDoor').style.display = 'none';
+  document.getElementById('deskReached').style.display = 'none';
+  var floor = document.getElementById('classroomFloor');
+  state.charX = 100; state.charY = (floor.offsetHeight || 600) - 120;
+  updateCharPosition();
+  document.removeEventListener('keydown', handleArrowKey);
+  document.addEventListener('keydown', handleArrowKey);
+  updateGradeBadge();
+  document.getElementById('insideMom').textContent = '👩';
+  document.getElementById('insideBtnArea').innerHTML = '';
+}
+function addScore(points) {
+  state.score += points;
+  document.getElementById('scoreCount').textContent = state.score;
+  var scoreEl = document.getElementById('scoreDisplay');
+  scoreEl.style.transition = 'transform 0.2s ease';
+  scoreEl.style.transform = 'scale(1.3)';
+  setTimeout(function() { scoreEl.style.transform = 'scale(1)'; }, 200);
+}
+function spawnStars() {
+  var container = document.getElementById('confettiContainer');
+  var emojis = ['⭐','🌟','✨','💫'];
+  for (var i = 0; i < 8; i++) {
+    var star = document.createElement('div');
+    star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    star.style.position = 'absolute'; star.style.fontSize = (Math.random() * 20 + 20) + 'px';
+    star.style.left = (Math.random() * 80 + 10) + '%'; star.style.top = (Math.random() * 60 + 20) + '%';
+    star.style.pointerEvents = 'none';
+    star.style.animation = 'starFly ' + (Math.random() * 0.5 + 0.8) + 's ease-out forwards';
+    container.appendChild(star);
+    setTimeout(function() { star.remove(); }, 1500);
+  }
+}
+function spawnConfetti(count) {
+  count = count || 20;
+  var container = document.getElementById('confettiContainer');
+  var colors = ['#f5576c','#43e97b','#667eea','#f093fb','#ffd700','#38f9d7','#ff6b6b','#ffd93d'];
+  for (var i = 0; i < count; i++) {
+    var piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (Math.random() * 8 + 5) + 'px'; piece.style.height = (Math.random() * 12 + 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDuration = (Math.random() * 2 + 2) + 's'; piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    container.appendChild(piece);
+    setTimeout(function() { piece.remove(); }, 4000);
+  }
+}
+// ============== NUMBER GAME ==============
+function startNumberGame() {
+  state.ngStep = 0;
+  state.ngCorrect = 0;
+  state.ngTotal = NG_STEPS.length;
+  state.ngTimer = 30;
+  state.ngActive = true;
+  document.getElementById('ngFeedback').textContent = '';
+  document.getElementById('ngFeedback').className = 'ng-feedback';
+  if (state.ngTimerInterval) { clearInterval(state.ngTimerInterval); state.ngTimerInterval = null; }
+  state.ngTimerInterval = setInterval(function() {
+    state.ngTimer--;
+    var timerEl = document.getElementById('ngTimer');
+    if (timerEl) {
+      timerEl.textContent = '⏱️ ' + state.ngTimer + 's';
+      timerEl.className = state.ngTimer <= 5 ? 'ng-timer urgent' : 'ng-timer';
+    }
+    if (state.ngTimer <= 0) {
+      finishNumberGame();
+    }
+  }, 1000);
+  loadStep();
+}
+function loadStep() {
+  if (!state.ngActive || state.ngStep >= NG_STEPS.length) {
+    finishNumberGame();
+    return;
+  }
+  var step = NG_STEPS[state.ngStep];
+  // Update step indicator
+  var dots = document.querySelectorAll('#ngStepIndicator .ng-step-dot');
+  dots.forEach(function(d, i) {
+    d.className = 'ng-step-dot';
+    if (i === state.ngStep) d.classList.add('active');
+    else if (i < state.ngStep) d.classList.add('done');
+  });
+  document.getElementById('ngQuestion').textContent = step.label;
+  document.getElementById('ngHint').textContent = step.hint;
+  document.getElementById('ngFeedback').textContent = '';
+  document.getElementById('ngFeedback').className = 'ng-feedback';
+  var options = document.getElementById('ngOptions');
+  var inputArea = document.getElementById('ngInputArea');
+  options.innerHTML = '';
+  inputArea.style.display = 'none';
+  if (step.type === 'count') {
+    var count = Math.floor(Math.random() * 6) + 3;
+    var emojis = ['🍎','⭐','🌈','🎈','🌸','🐶','🐱','🦋','🍪','🧸'];
+    var emoji = emojis[Math.floor(Math.random() * emojis.length)];
+    var objectsHtml = '';
+    for (var i = 0; i < count; i++) { objectsHtml += emoji; }
+    document.getElementById('ngQuestion').textContent = 'Count the objects!';
+    document.getElementById('ngHint').textContent = 'How many ' + emoji + ' do you see?';
+    document.querySelector('.ng-question-box').innerHTML = '<div class="ng-question ng-objects">' + objectsHtml + '</div><div class="ng-hint">How many ' + emoji + ' do you see?</div>';
+    var opts = generateOptions(count, 1, 12);
+    options.innerHTML = '';
+    opts.forEach(function(o) {
+      var btn = document.createElement('button');
+      btn.className = 'ng-option';
+      btn.textContent = o;
+      btn.setAttribute('data-val', o);
+      btn.onclick = function() { clickNgOption(o, count); };
+      options.appendChild(btn);
+    });
+  } else if (step.type === 'compare') {
+    var a = Math.floor(Math.random() * 9) + 2;
+    var b = Math.floor(Math.random() * 9) + 2;
+    while (b === a) { b = Math.floor(Math.random() * 9) + 2; }
+    var bigger = Math.max(a, b);
+    document.querySelector('.ng-question-box').innerHTML = '<div class="ng-question">' + a + '  vs  ' + b + '</div><div class="ng-hint">Which number is bigger? Click it!</div>';
+    var opts = [a, b];
+    options.innerHTML = '';
+    opts.forEach(function(o) {
+      var btn = document.createElement('button');
+      btn.className = 'ng-option';
+      btn.textContent = o;
+      btn.setAttribute('data-val', o);
+      btn.onclick = function() { clickNgOption(o, bigger); };
+      options.appendChild(btn);
+    });
+  } else if (step.type === 'sequence') {
+    var start = Math.floor(Math.random() * 8) + 1;
+    var next = start + 1;
+    var after = start + 2;
+    var answer = start + 3;
+    document.querySelector('.ng-question-box').innerHTML = '<div class="ng-question">' + start + ', ' + next + ', ' + after + ', <span style="color:#ffd700;">?</span></div><div class="ng-hint">What number comes next? Type it!</div>';
+    options.innerHTML = '';
+    inputArea.style.display = 'flex';
+    document.getElementById('ngInput').value = '';
+    document.getElementById('ngInput').focus();
+    state.ngAnswer = answer;
+  } else if (step.type === 'recognition') {
+    var fingerCount = Math.floor(Math.random() * 5) + 1;
+    var fingerHtml = '';
+    for (var i = 0; i < fingerCount; i++) { fingerHtml += '🖐️'; }
+    document.querySelector('.ng-question-box').innerHTML = '<div class="ng-question" style="font-size:50px;">' + fingerHtml + '</div><div class="ng-hint">How many hands/fingers are shown? Type the number!</div>';
+    options.innerHTML = '';
+    inputArea.style.display = 'flex';
+    document.getElementById('ngInput').value = '';
+    document.getElementById('ngInput').focus();
+    state.ngAnswer = fingerCount;
+  }
+}
+function generateOptions(correct, min, max) {
+  var opts = [correct];
+  while (opts.length < 4) {
+    var r = Math.floor(Math.random() * (max - min + 1)) + min;
+    if (opts.indexOf(r) === -1) opts.push(r);
+  }
+  return shuffleArray(opts);
+}
+function shuffleArray(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = arr[i]; arr[i] = arr[j]; arr[j] = temp;
+  }
+  return arr;
+}
+function clickNgOption(selected, correct) {
+  if (!state.ngActive) return;
+  var buttons = document.querySelectorAll('#ngOptions .ng-option');
+  buttons.forEach(function(b) { b.style.pointerEvents = 'none'; });
+  if (selected === correct) {
+    state.ngCorrect++;
+    addScore(15);
+    buttons.forEach(function(b) {
+      if (parseInt(b.getAttribute('data-val')) === correct) { b.className = 'ng-option correct'; }
+    });
+    document.getElementById('ngFeedback').textContent = '✅ Correct! Great job! ⭐';
+    document.getElementById('ngFeedback').className = 'ng-feedback correct';
+    SOUNDS.correct();
+    spawnConfettiMini();
+  } else {
+    buttons.forEach(function(b) {
+      if (parseInt(b.getAttribute('data-val')) === correct) { b.className = 'ng-option correct'; }
+      if (parseInt(b.getAttribute('data-val')) === selected) { b.className = 'ng-option wrong'; }
+    });
+    document.getElementById('ngFeedback').textContent = '❌ The answer was ' + correct + '. Keep trying! 💪';
+    document.getElementById('ngFeedback').className = 'ng-feedback wrong';
+    SOUNDS.wrong();
+  }
+  state.ngStep++;
+  setTimeout(function() {
+    buttons.forEach(function(b) { b.style.pointerEvents = 'all'; });
+    loadStep();
+  }, 1200);
+}
+function submitGuess() {
+  if (!state.ngActive) return;
+  var input = document.getElementById('ngInput');
+  var val = parseInt(input.value);
+  var feedback = document.getElementById('ngFeedback');
+  if (isNaN(val)) { feedback.textContent = '🤔 Type a number first!'; feedback.className = 'ng-feedback wrong'; return; }
+  if (val === state.ngAnswer) {
+    state.ngCorrect++;
+    addScore(15);
+    feedback.textContent = '✅ Correct! Wonderful! 🌟';
+    feedback.className = 'ng-feedback correct';
+    SOUNDS.correct();
+    spawnConfettiMini();
+  } else {
+    feedback.textContent = '❌ The answer was ' + state.ngAnswer + '. Try again next time! 💪';
+    feedback.className = 'ng-feedback wrong';
+    SOUNDS.wrong();
+  }
+  input.style.pointerEvents = 'none';
+  state.ngStep++;
+  setTimeout(function() {
+    input.style.pointerEvents = 'all';
+    input.value = '';
+    loadStep();
+  }, 1200);
+}
+function finishNumberGame() {
+  if (state.ngTimerInterval) { clearInterval(state.ngTimerInterval); state.ngTimerInterval = null; }
+  state.ngActive = false;
+  SOUNDS.finish();
+  var ngPct = state.ngCorrect / state.ngTotal;
+  var msg = ngPct === 1 ? '🔢 Perfect! ' + state.ngCorrect + '/' + state.ngTotal + ' correct!' : '🔢 ' + state.ngCorrect + '/' + state.ngTotal + ' correct. Good job!';
+  showNotification('🎯 Number Game complete! ' + msg, 2000);
+  addScore(state.ngCorrect * 10);
+  if (ngPct >= 0.75) spawnConfetti(15);
+  setTimeout(function() {
+    goToScreen('screen-number-game', 'screen-lunch', 'exit-right');
+  }, 2000);
+}
+function spawnConfettiMini() {
+  var container = document.getElementById('confettiContainer');
+  var emojis = ['⭐','🌟','✨'];
+  for (var i = 0; i < 5; i++) {
+    var star = document.createElement('div');
+    star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    star.style.position = 'absolute'; star.style.fontSize = (Math.random() * 14 + 16) + 'px';
+    star.style.left = (Math.random() * 60 + 20) + '%'; star.style.top = (Math.random() * 40 + 30) + '%';
+    star.style.pointerEvents = 'none';
+    star.style.animation = 'starFly ' + (Math.random() * 0.4 + 0.6) + 's ease-out forwards';
+    container.appendChild(star);
+    setTimeout(function() { star.remove(); }, 1200);
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var screens = document.querySelectorAll('.screen:not(#screen-start)');
+  screens.forEach(function(s) { s.style.display = 'none'; });
+  updateGradeBadge();
+});
+</script>
+</body>
+</html>

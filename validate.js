@@ -1,0 +1,13 @@
+const fs = require('fs');
+const h = fs.readFileSync('C:/Users/Harry/Desktop/Projects/School Choice/school-game/index.html', 'utf8');
+console.log('length=' + h.length);
+console.log('ngscreen=' + h.includes('screen-number-game'));
+console.log('NG_STEPS=' + h.includes('NG_STEPS'));
+console.log('loadStep=' + h.includes('function loadStep'));
+console.log('submitGuess=' + h.includes('function submitGuess'));
+console.log('finishNG=' + h.includes('function finishNumberGame'));
+console.log('SOUNDS=' + h.includes('SOUNDS'));
+console.log('miniConfetti=' + h.includes('spawnConfettiMini'));
+console.log('reportNG=' + h.includes('Number Game'));
+console.log('ngStepInd=' + h.includes('ngStepIndicator'));
+console.log('ngTimer=' + h.includes('ngTimer'));
